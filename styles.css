@@ -28,3 +28,6 @@
 .detail-link{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:10px 14px;text-decoration:none;color:var(--coffee);font-size:13px;font-weight:600}
 .detail-link:hover{background:#eee5d9}
 @media(max-width:600px){.cafe-dialog{width:calc(100% - 18px);max-height:90vh;border-radius:16px}.cafe-detail-content{padding:19px}.detail-gallery{grid-template-columns:1fr 1fr}.cafe-info{padding:15px}}
+
+/* Consistent vector icons for detail actions */
+.action-icon{width:16px;height:16px;flex:0 0 16px;display:block}.detail-link{gap:8px}.link-arrow{font-size:12px;line-height:1;opacity:.65}

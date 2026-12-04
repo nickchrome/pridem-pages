@@ -7,15 +7,15 @@ const cafes = data => data?.catalog?.shops || [];
 const aliases = {"Specialty":"Качественное зерно","Отборный кофе":"Качественное зерно","Pet-friendly":"Можно с питомцами","Dog-friendly":"Можно с питомцами","Можно с животными":"Можно с питомцами","Веранда":"Есть столики на улице","Летняя веранда":"Есть столики на улице","Еда":"Полноценная еда","Сытные блюда":"Полноценная еда","Интересный интерьер":"Необычный интерьер"};
 const featureName = name => aliases[name] || name;
 const iconPaths = {
- "Качественное зерно":'<path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/>',
- "Завтраки":'<circle cx="12" cy="12" r="5"/><path d="M2 3v6c0 2 3 2 3 0V3M3.5 3v18M22 3c-3 3-3 8 0 8V3Zm0 8v10"/>',
- "Десерты":'<path d="M4 20h16l-2-9H6l-2 9Z"/><path d="M6 11c0-2 2-3 3-1 1-4 6-4 7 0 2-1 3 1 3 1M8 15h.01M12 15h.01M16 15h.01"/>',
- "Полноценная еда":'<path d="M3 4v6c0 2 3 2 3 0V4M4.5 4v16M21 4c-4 3-4 8 0 9V4Zm0 9v7"/>',
+ "Качественное зерно":'<path d="M10 2v2M14 2v2M4 7h16l-1 13H5L4 7Z"/><path d="M4 11h16M8 15h8"/>',
+ "Завтраки":'<path d="M3 11h18a8 8 0 0 1-16 0Z"/><path d="M12 3v3M5 5l2 2M19 5l-2 2"/>',
+ "Десерты":'<path d="M4 20h16l-2-9H6l-2 9Z"/><path d="M6 11c0-2 2-3 3-1 1-4 6-4 7 0 2-1 3 1 3 1"/>',
+ "Полноценная еда":'<path d="M3 3v7a3 3 0 0 0 6 0V3M6 3v18M17 3v18M17 3c3 2 4 5 4 8h-4"/>',
  "Можно с ноутбуком":'<rect x="5" y="4" width="14" height="12" rx="1"/><path d="M2 20h20l-2-4H4l-2 4Z"/>',
- "Можно с питомцами":'<path d="M8 11c1.2 0 2-1.6 2-3.2S9.2 5 8 5 6 6.3 6 7.8 6.8 11 8 11Zm8 0c1.2 0 2-1.6 2-3.2S17.2 5 16 5s-2 1.3-2 2.8 0.8 3.2 2 3.2ZM4 15c1-1 2-1 3 0l2 2c2-2 4-2 6 0l2-2c1-1 2-1 3 0 1 1 0 4-2 5H6c-2-1-3-4-2-5Z"/>',
- "Есть столики на улице":'<path d="M3 8h18M12 8v12M7 8l-2 12M17 8l2 12M5 5c1-2 3-2 4 0M11 5c1-2 3-2 4 0"/>',
- "Необычный интерьер":'<path d="M4 20V9l8-6 8 6v11M8 20v-6h8v6M9 8h.01M15 8h.01"/>',
- "Цветочный магазин":'<path d="M12 21v-9M12 12C4 12 4 5 8 5c2 0 4 2 4 7ZM12 12c0-7 8-7 8-2 0 3-4 4-8 2ZM12 12c-5-5-10 0-7 4 2 2 5 0 7-4Z"/>'
+ "Можно с питомцами":'<path d="M12 20c-4-2-7-5-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4-3 7-7 9Z"/><path d="M8 11h.01M16 11h.01"/>',
+ "Есть столики на улице":'<path d="M3 8h18M12 8v12M7 8l-2 12M17 8l2 12"/><path d="M5 5c1-2 3-2 4 0M11 5c1-2 3-2 4 0"/>',
+ "Необычный интерьер":'<path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-7h6v7M9 9h.01M15 9h.01"/>',
+ "Цветочный магазин":'<path d="M12 21v-8"/><path d="M12 13C5 13 5 5 9 5c2 0 3 2 3 8ZM12 13c0-7 7-7 7-2 0 3-3 4-7 2ZM12 13c-5-5-9 0-6 4 2 2 4 0 6-4Z"/>'
 };
 function featureIcon(tag,customFeatures=[]){
  const name=featureName(typeof tag==="string"?tag:tag?.label||tag?.name||"");
@@ -43,7 +43,20 @@ function cafeCard(c,i,customFeatures=[]){
  '<span class="card-more">Подробнее <span aria-hidden="true">↗</span></span></div></article>';
 }
 function photoList(c){const values=Array.isArray(c.photos)?c.photos:[];return values.map(p=>typeof p==="string"?p:p?.url||p?.src||p?.path).filter(Boolean)}
-function link(href,label,icon){return href?'<a class="detail-link" href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+(icon?'<span aria-hidden="true">'+icon+'</span>':'')+esc(label)+' ↗</a>':""}
+function iconSvg(name){
+ const paths={
+  route:'<path d="M4 19V5m0 0 4 4m-4-4L0 9"/><path d="M4 5h7a4 4 0 0 1 4 4v6a4 4 0 0 0 4 4h1"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/>',
+  phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 2.8a2 2 0 0 1-.6 1.7L7.1 10a16 16 0 0 0 6 6l1.8-1.9a2 2 0 0 1 1.7-.6l2.8.5a2 2 0 0 1 1.6 1.9Z"/>',
+  external:'<path d="M15 3h6v6M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  telegram:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/>',
+  vk:'<path d="M4 8c1 6 4 9 8 9h1v-4c2 0 3 1 4 4h3c-1-3-2-5-4-6 2-1 3-3 4-6h-3c-1 3-2 4-4 4V5h-3v6c-2 0-3-2-4-6H3c0 1 0 2 1 3Z"/>',
+  instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>'
+ };
+ return '<svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.external)+'</svg>';
+}
+function link(href,label,icon){return href?'<a class="detail-link" href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+(icon?iconSvg(icon):'')+esc(label)+' <span class="link-arrow" aria-hidden="true">↗</span></a>':""}
 function cafeDetails(c,customFeatures=[]){
  const photos=photoList(c);
  const tags=(c.tags||[]).map(t=>typeof t==="string"?t:t?.label||t?.name).filter(Boolean);
@@ -54,18 +67,18 @@ function cafeDetails(c,customFeatures=[]){
  const menuLink=menu?(menu.startsWith("http")?menu:asset(menu)):"";
  const mapLink=c.mapUrl||(Number.isFinite(c.lat)&&Number.isFinite(c.lon)?"https://yandex.ru/maps/?pt="+c.lon+","+c.lat+"&z=17&l=map":"");
  const socials=Array.isArray(c.socials)?c.socials:[];
- const socialLinks=socials.map((s,i)=>typeof s==="string"?link(s,(/t\.me/i.test(s)?"Telegram":/vk\.com/i.test(s)?"ВКонтакте":/instagram/i.test(s)?"Instagram":"Социальная сеть")):"").join("");
+ const socialLinks=socials.map(s=>{if(typeof s!=="string")return "";const icon=/t\.me/i.test(s)?"telegram":/vk\.com/i.test(s)?"vk":/instagram/i.test(s)?"instagram":"external";const label=icon==="telegram"?"Telegram":icon==="vk"?"ВКонтакте":icon==="instagram"?"Instagram":"Социальная сеть";return link(s,label,icon)}).join("");
  const photosHtml=photos.length?'<div class="detail-gallery">'+photos.map((p,i)=>'<img loading="lazy" src="'+esc(asset(p))+'" alt="'+esc(c.name||"Кофейня")+' — фото '+(i+1)+'">').join("")+'</div>':"";
  const hours=String(c.hours||"").trim();
  const extra=[c.roaster?'<div class="detail-field"><span>Обжарщик</span><p>'+esc(c.roaster)+'</p></div>':"",c.methods?'<div class="detail-field"><span>Приготовление</span><p>'+esc(c.methods)+'</p></div>':"",hours?'<div class="detail-field"><span>Часы работы</span><p class="detail-hours">'+esc(hours)+'</p></div>':"",c.entranceInfo?'<div class="detail-field"><span>Как найти вход</span><p>'+esc(c.entranceInfo)+'</p></div>':""].join("");
  return '<div class="cafe-detail-content"><div class="detail-heading"><div><div class="eyebrow">КОФЕЙНЯ · ПРИДЁМ</div><h2>'+esc(c.name||"Кофейня")+'</h2></div><button class="detail-close" type="button" aria-label="Закрыть">×</button></div>'+
  (c.address?'<p class="detail-address">'+esc(c.address)+'</p>':'')+
- (mapLink?link(mapLink,"Построить маршрут","⌖"):"")+
+ (mapLink?link(mapLink,"Построить маршрут","route"):"")+
  (c.description?'<p class="detail-description">'+esc(c.description)+'</p>':'')+
  (tags.length||exclusive.length?'<div class="detail-features">'+tags.map(t=>'<span class="tag">'+featureIcon(t,customFeatures)+esc(featureName(t)==="Качественное зерно"?"Спешелти-кофе":featureName(t))+'</span>').join("")+exclusive.map(t=>'<span class="tag tag-exclusive">'+esc(t)+'</span>').join("")+'</div>':"")+
  extra+photosHtml+
- '<div class="detail-contacts">'+(phone?'<a class="detail-link" href="tel:'+esc(phoneHref)+'">☎ '+esc(phone)+'</a>':"")+
- link(c.website,"Сайт","↗")+link(c.telegram,"Telegram","↗")+socialLinks+link(menuLink,"Меню","☰")+link(mapLink,"Яндекс Карты","⌖")+'</div></div>';
+ '<div class="detail-contacts">'+(phone?'<a class="detail-link" href="tel:'+esc(phoneHref)+'">'+iconSvg("phone")+esc(phone)+'</a>':"")+
+ link(c.website,"Сайт","external")+link(c.telegram,"Telegram","telegram")+socialLinks+link(menuLink,"Меню","menu")+link(mapLink,"Яндекс Карты","map")+'</div></div>';
 }
 async function render(){
  try{
