@@ -43,7 +43,20 @@ function cafeCard(c,i,customFeatures=[]){
  '<span class="card-more">Подробнее <span aria-hidden="true">↗</span></span></div></article>';
 }
 function photoList(c){const values=Array.isArray(c.photos)?c.photos:[];return values.map(p=>typeof p==="string"?p:p?.url||p?.src||p?.path).filter(Boolean)}
-function link(href,label,icon){return href?'<a class="detail-link" href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+(icon?'<span aria-hidden="true">'+icon+'</span>':'')+esc(label)+' ↗</a>':""}
+function iconSvg(name){
+ const paths={
+  route:'<path d="M3 6.5 8.5 4l7 3 5.5-2.5v13L15.5 20l-7-3L3 19.5v-13Z"/><path d="M8.5 4v13M15.5 7v13"/><path d="m11 10 2 2-2 2"/>',
+  phone:'<path d="M7 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-2l-5-2-2 3a14 14 0 0 1-7-7l3-2-3-5Z"/>',
+  external:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/>',
+  telegram:'<path d="m21 4-4 17-6-6-3 3 1-6 12-8Z"/><path d="m9 12 12-8-10 11"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/>',
+  vk:'<path d="M4 8c1 6 4 9 8 9h1v-4c2 0 3 1 4 4h3c-1-3-2-5-4-6 2-1 3-3 4-6h-3c-1 3-2 4-4 4V5h-3v6c-2 0-3-2-4-6H3c0 1 0 2 1 3Z"/>',
+  instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>'
+ };
+ return '<svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.external)+'</svg>';
+}
+function link(href,label,icon){return href?'<a class="detail-link" href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+(icon?iconSvg(icon):'')+esc(label)+' <span class="link-arrow" aria-hidden="true">↗</span></a>':""}
 function cafeDetails(c,customFeatures=[]){
  const photos=photoList(c);
  const tags=(c.tags||[]).map(t=>typeof t==="string"?t:t?.label||t?.name).filter(Boolean);
@@ -60,12 +73,12 @@ function cafeDetails(c,customFeatures=[]){
  const extra=[c.roaster?'<div class="detail-field"><span>Обжарщик</span><p>'+esc(c.roaster)+'</p></div>':"",c.methods?'<div class="detail-field"><span>Приготовление</span><p>'+esc(c.methods)+'</p></div>':"",hours?'<div class="detail-field"><span>Часы работы</span><p class="detail-hours">'+esc(hours)+'</p></div>':"",c.entranceInfo?'<div class="detail-field"><span>Как найти вход</span><p>'+esc(c.entranceInfo)+'</p></div>':""].join("");
  return '<div class="cafe-detail-content"><div class="detail-heading"><div><div class="eyebrow">КОФЕЙНЯ · ПРИДЁМ</div><h2>'+esc(c.name||"Кофейня")+'</h2></div><button class="detail-close" type="button" aria-label="Закрыть">×</button></div>'+
  (c.address?'<p class="detail-address">'+esc(c.address)+'</p>':'')+
- (mapLink?link(mapLink,"Построить маршрут","⌖"):"")+
+ (mapLink?link(mapLink,"Построить маршрут","route"):"")+
  (c.description?'<p class="detail-description">'+esc(c.description)+'</p>':'')+
  (tags.length||exclusive.length?'<div class="detail-features">'+tags.map(t=>'<span class="tag">'+featureIcon(t,customFeatures)+esc(featureName(t)==="Качественное зерно"?"Спешелти-кофе":featureName(t))+'</span>').join("")+exclusive.map(t=>'<span class="tag tag-exclusive">'+esc(t)+'</span>').join("")+'</div>':"")+
  extra+photosHtml+
- '<div class="detail-contacts">'+(phone?'<a class="detail-link" href="tel:'+esc(phoneHref)+'">☎ '+esc(phone)+'</a>':"")+
- link(c.website,"Сайт","↗")+link(c.telegram,"Telegram","↗")+socialLinks+link(menuLink,"Меню","☰")+link(mapLink,"Яндекс Карты","⌖")+'</div></div>';
+ '<div class="detail-contacts">'+(phone?'<a class="detail-link" href="tel:'+esc(phoneHref)+'">'+iconSvg("phone")+esc(phone)+'</a>':"")+
+ link(c.website,"Сайт","external")+link(c.telegram,"Telegram","telegram")+socialLinks+link(menuLink,"Меню","menu")+link(mapLink,"Яндекс Карты","map")+'</div></div>';
 }
 async function render(){
  try{
