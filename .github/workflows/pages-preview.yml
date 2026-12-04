@@ -2,7 +2,15 @@ name: Build static public preview
 on:
   workflow_dispatch:
   push:
-    branches: [main, feat/static-pages-preview]
+    branches: [main, feat/static-pages-preview, feat/cafe-detail-pages]
+    paths:
+      - 'index.html'
+      - 'app.js'
+      - 'styles.css'
+      - 'scripts/**'
+      - '.github/workflows/pages-preview.yml'
+  pull_request:
+    branches: [main]
     paths:
       - 'index.html'
       - 'app.js'
