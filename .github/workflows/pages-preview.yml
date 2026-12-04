@@ -26,6 +26,8 @@ jobs:
           node-version: 22
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Fetch published snapshots and copy public assets
         run: node scripts/fetch-export.mjs
       - name: Upload Pages artifact
