@@ -1,4 +1,4 @@
-import {mkdir,writeFile,readFile,copyFile} from "node:fs/promises";
+import {mkdir,writeFile,copyFile,readFile} from "node:fs/promises";
 import {dirname,join} from "node:path";
 const api=process.env.EXPORT_API||"https://pridem-static-export-preview.khromnikita.workers.dev/api/static-export";
 const assetOrigin=process.env.ASSET_ORIGIN||"https://pridem.cc";
@@ -15,7 +15,7 @@ for(const city of index.cities){
  const cafeCount=snap.catalog?.shops?.length||0;
  if(!Number.isFinite(cafeCount))throw new Error("Invalid catalog: "+city.slug);
  await writeFile(join(root,"data",city.slug+".json"),JSON.stringify(snap));
- for(const path of snap.assets){if(typeof path!=="string"||!path.startsWith("/"))throw new Error("Unsafe asset path");allAssets.add(path)}
+ for(const path of snap.assets){if(typeof path!=="string"||!path.startsWith("/")||path.includes(".."))throw new Error("Unsafe asset path");allAssets.add(path)}
  console.log(city.slug+": "+cafeCount+" cafes, "+snap.assets.length+" assets");
 }
 for(const path of allAssets){
@@ -27,7 +27,14 @@ for(const path of allAssets){
  const target=join(root,"assets",path.replace(/^\//,""));
  await mkdir(dirname(target),{recursive:true});await writeFile(target,bytes);
 }
-const files=await (await import("node:fs/promises")).readdir(".");
-await copyFile("index.html",join(root,"index.html"));await copyFile("app.js",join(root,"app.js"));await copyFile("styles.css",join(root,"styles.css"));
+await copyFile("index.html",join(root,"index.html"));
+await copyFile("app.js",join(root,"app.js"));
+await copyFile("styles.css",join(root,"styles.css"));
 await writeFile(join(root,".nojekyll"),"");
+const html=await readFile("index.html","utf8");
+for(const city of index.cities){
+ const dir=join(root,city.slug);await mkdir(dir,{recursive:true});
+ const cityHtml=html.replace('href="./styles.css"','href="../styles.css"').replace('src="./app.js"','src="../app.js"');
+ await writeFile(join(dir,"index.html"),cityHtml);
+}
 console.log("Export complete:",index.cities.length,"cities,",allAssets.size,"assets");
