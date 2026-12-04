@@ -7,22 +7,22 @@ const cafes = data => data?.catalog?.shops || [];
 const aliases = {"Specialty":"Качественное зерно","Отборный кофе":"Качественное зерно","Pet-friendly":"Можно с питомцами","Dog-friendly":"Можно с питомцами","Можно с животными":"Можно с питомцами","Веранда":"Есть столики на улице","Летняя веранда":"Есть столики на улице","Еда":"Полноценная еда","Сытные блюда":"Полноценная еда","Интересный интерьер":"Необычный интерьер"};
 const featureName = name => aliases[name] || name;
 const iconPaths = {
- "Качественное зерно":'<path d="M19.5 4.5c-4-3-10-1-13.5 3.5s-4 9.5-.5 12 10 1 13.5-3.5 4-9.5.5-12Z"/><path d="M7 18c2-5 6-9 11-12"/>',
- "Завтраки":'<path d="M3 11h18a8 8 0 0 1-16 0Z"/><path d="M12 3v3M5 5l2 2M19 5l-2 2"/>',
- "Десерты":'<path d="M4 20h16l-2-9H6l-2 9Z"/><path d="M6 11c0-2 2-3 3-1 1-4 6-4 7 0 2-1 3 1 3 1"/>',
- "Полноценная еда":'<path d="M3 3v7a3 3 0 0 0 6 0V3M6 3v18M17 3v18M17 3c3 2 4 5 4 8h-4"/>',
- "Можно с ноутбуком":'<rect x="5" y="4" width="14" height="12" rx="1"/><path d="M2 20h20l-2-4H4l-2 4Z"/>',
- "Можно с питомцами":'<path d="M12 20c-4-2-7-5-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4-3 7-7 9Z"/><path d="M8 11h.01M16 11h.01"/>',
+ "Качественное зерно":'<path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/>',
+ "Завтраки":'<circle cx="12" cy="12" r="5"/><path d="M2 3v6c0 2 3 2 3 0V3M3.5 3.5v17M22 3c-3 3-3 8 0 8V3Zm0 8v10"/>',
+ "Десерты":'<path d="M16 13H3"/><path d="M16 17H3"/><path d="m7.2 7.9-3.388 2.5A2 2 0 0 0 3 12.01V20a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-8.654c0-2-2.44-6.026-6.44-8.026a1 1 0 0 0-1.082.057L10.4 5.6"/><circle cx="9" cy="7" r="2"/>',
+ "Полноценная еда":'<path d="M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62"/><path d="M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62"/><path d="M19.5 12 22 6"/><path d="M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z"/><path d="M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62"/><path d="M7 21h10"/>',
+ "Можно с ноутбуком":'<path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"/><path d="M20.054 15.987H3.946"/>',
+ "Можно с питомцами":'<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045q-.64-2.065-2.7-2.705A3.5 3.5 0 0 1 5.5 10Z"/>',
  "Есть столики на улице":'<path d="M3 8h18M12 8v12"/><path d="M5 8v4h5V8M14 8v4h5V8M5 12v5M19 12v5"/>',
- "Необычный интерьер":'<path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-7h6v7M9 9h.01M15 9h.01"/>',
- "Цветочный магазин":'<path d="M12 21v-8"/><path d="M12 13C5 13 5 5 9 5c2 0 3 2 3 8ZM12 13c0-7 7-7 7-2 0 3-3 4-7 2ZM12 13c-5-5-9 0-6 4 2 2 4 0 6-4Z"/>'
+ "Необычный интерьер":'<path d="M10.293 2.293a1 1 0 0 1 1.414 0l2.5 2.5 5.994 1.227a1 1 0 0 1 .506 1.687l-7 7a1 1 0 0 1-1.687-.506l-1.227-5.994-2.5-2.5a1 1 0 0 1 0-1.414z"/><path d="m14.207 4.793-3.414 3.414"/><path d="M3 20a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m9.086 6.5-4.793 4.793a1 1 0 0 0-.18 1.17L7 18"/>',
+ "Цветочный магазин":'<path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1"/><circle cx="12" cy="8" r="2"/><path d="M12 10v12"/><path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5"/><path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5"/>'
 };
 function featureIcon(tag,customFeatures=[]){
  const name=featureName(typeof tag==="string"?tag:tag?.label||tag?.name||"");
  const custom=customFeatures.find(f=>f.name===name&&f.icon);
  if(custom)return '<img class="feature-icon" src="'+esc(asset(custom.icon))+'" alt="" aria-hidden="true">';
- const path=iconPaths[name]||'<path d="M12 3c-4 5-7 8-7 12a7 7 0 0 0 14 0c0-4-3-7-7-12Z"/><path d="M9 16c.4 1.5 1.4 2 3 2"/>';
- return '<svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+ const path=iconPaths[name]||'<path d="M10 2v2M14 2v2M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>';
+ return '<svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
 }
 function citySlug(){return decodeURIComponent(location.pathname.slice(ROOT.pathname.length).replace(/^\/+|\/+$/g,""))||null}
 function cityCard(city){return '<a class="city-card" href="'+esc(city.slug)+'/"><div><div class="eyebrow">ГОРОДСКОЙ ГИД</div><h2>'+esc(city.name||cityNames[city.slug]||city.slug)+'</h2><div class="count">Кофейни, места и маршруты</div></div><span class="arrow">↗</span></a>'}
