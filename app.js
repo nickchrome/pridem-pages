@@ -67,7 +67,7 @@ function cafeDetails(c,customFeatures=[]){
  const menuLink=menu?(menu.startsWith("http")?menu:asset(menu)):"";
  const mapLink=c.mapUrl||(Number.isFinite(c.lat)&&Number.isFinite(c.lon)?"https://yandex.ru/maps/?pt="+c.lon+","+c.lat+"&z=17&l=map":"");
  const socials=Array.isArray(c.socials)?c.socials:[];
- const socialLinks=socials.map((s,i)=>typeof s==="string"?link(s,(/t\.me/i.test(s)?"Telegram":/vk\.com/i.test(s)?"ВКонтакте":/instagram/i.test(s)?"Instagram":"Социальная сеть")):"").join("");
+ const socialLinks=socials.map(s=>{if(typeof s!=="string")return "";const icon=/t\.me/i.test(s)?"telegram":/vk\.com/i.test(s)?"vk":/instagram/i.test(s)?"instagram":"external";const label=icon==="telegram"?"Telegram":icon==="vk"?"ВКонтакте":icon==="instagram"?"Instagram":"Социальная сеть";return link(s,label,icon)}).join("");
  const photosHtml=photos.length?'<div class="detail-gallery">'+photos.map((p,i)=>'<img loading="lazy" src="'+esc(asset(p))+'" alt="'+esc(c.name||"Кофейня")+' — фото '+(i+1)+'">').join("")+'</div>':"";
  const hours=String(c.hours||"").trim();
  const extra=[c.roaster?'<div class="detail-field"><span>Обжарщик</span><p>'+esc(c.roaster)+'</p></div>':"",c.methods?'<div class="detail-field"><span>Приготовление</span><p>'+esc(c.methods)+'</p></div>':"",hours?'<div class="detail-field"><span>Часы работы</span><p class="detail-hours">'+esc(hours)+'</p></div>':"",c.entranceInfo?'<div class="detail-field"><span>Как найти вход</span><p>'+esc(c.entranceInfo)+'</p></div>':""].join("");
