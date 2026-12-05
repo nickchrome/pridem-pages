@@ -31,3 +31,10 @@
 
 /* Consistent vector icons for detail actions */
 .action-icon{width:16px;height:16px;flex:0 0 16px;display:block}.detail-link{gap:8px}.link-arrow{font-size:12px;line-height:1;opacity:.65}
+
+/* Exclusive features: match the original Pridem purple gradient badge and star. */
+.exclusive-feature-badge{--exclusive-frame-width:2.625px;position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:7px;min-height:35px;max-width:100%;padding:8px 15px;border-radius:999px;color:#391b11;font:550 .8125rem/1.3 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.exclusive-feature-badge::before{content:"";position:absolute;inset:0;z-index:-1;padding:var(--exclusive-frame-width);border-radius:inherit;background:radial-gradient(ellipse at 88% 8%,#f5e6ff 0,#fffbf8 68%) content-box,radial-gradient(ellipse at 4% 24%,#eb00e9,transparent 21%) border-box,radial-gradient(ellipse at 85% 96%,#ec00da,transparent 20%) border-box,radial-gradient(ellipse at 91% 11%,#4f00ff,transparent 27%) border-box,radial-gradient(ellipse at 27% 0%,#ec00f4,transparent 16%) border-box,radial-gradient(ellipse at 15% 100%,#6700fa,transparent 23%) border-box,radial-gradient(ellipse at 57% 100%,#4900ff,transparent 28%) border-box,linear-gradient(117deg,#250035 2%,#2000d6 37%,#0a031a 50%,#13002a 80%,#0a0018 98%) border-box}
+.exclusive-feature-badge>svg{flex:0 0 auto;width:16px;height:16px}
+.exclusive-feature-badge>span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:600px){.exclusive-feature-badge{--exclusive-frame-width:2.1875px;min-height:32px;padding:6.5px 12.5px;font-size:.75rem}.exclusive-feature-badge>svg{width:14px;height:14px}}
