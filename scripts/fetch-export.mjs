@@ -1,4 +1,4 @@
-import {mkdir,writeFile,copyFile,readFile} from "node:fs/promises";
+import {mkdir,writeFile,copyFile,readFile,cp} from "node:fs/promises";
 import {dirname,join} from "node:path";
 const api=process.env.EXPORT_API||"https://pridem-static-export-preview.khromnikita.workers.dev/api/static-export";
 const assetOrigin=process.env.ASSET_ORIGIN||"https://pridem.cc";
@@ -27,6 +27,8 @@ for(const path of allAssets){
  const target=join(root,"assets",path.replace(/^\//,""));
  await mkdir(dirname(target),{recursive:true});await writeFile(target,bytes);
 }
+// Preserve repository-owned icons that are not part of the production photo export.
+await cp("assets/original-icons",join(root,"assets","original-icons"),{recursive:true});
 await copyFile("index.html",join(root,"index.html"));
 await copyFile("app.js",join(root,"app.js"));
 await copyFile("styles.css",join(root,"styles.css"));
@@ -37,4 +39,4 @@ for(const city of index.cities){
  const cityHtml=html.replace('href="./styles.css"','href="../styles.css"').replace('src="./app.js"','src="../app.js"');
  await writeFile(join(dir,"index.html"),cityHtml);
 }
-console.log("Export complete:",index.cities.length,"cities,",allAssets.size,"assets");
+console.log("Export complete:",index.cities.length,"cities,",allAssets.size,"assets plus repository icons");
