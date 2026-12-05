@@ -21,6 +21,7 @@ function featureIcon(tag,customFeatures=[]){
  const name=featureName(typeof tag==="string"?tag:tag?.label||tag?.name||"");
  const custom=customFeatures.find(f=>f.name===name&&f.icon);
  if(custom)return '<img class="feature-icon" src="'+esc(asset(custom.icon))+'" alt="" aria-hidden="true">';
+ if(name==="Есть столики на улице")return '<img class="feature-icon" src="'+esc(asset("original-icons/outdoor-chair-sun.png"))+'" alt="" aria-hidden="true">';
  const path=iconPaths[name]||'<path d="M10 2v2M14 2v2M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>';
  return '<svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
 }
