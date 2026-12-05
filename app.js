@@ -40,8 +40,13 @@ function cafeCard(c,i,customFeatures=[]){
  (address?'<p class="cafe-address">'+esc(address)+'</p>':'')+
  (c.description?'<p class="cafe-preview">'+esc(c.description)+'</p>':'')+
  '<div class="tags">'+features.map(t=>'<span class="tag">'+featureIcon(t,customFeatures)+esc(featureName(t)==="Качественное зерно"?"Спешелти-кофе":featureName(t))+'</span>').join("")+
- exclusive.map(t=>'<span class="tag tag-exclusive">'+esc(t)+'</span>').join("")+'</div>'+
+ exclusive.map(t=>exclusiveBadge(t)).join("")+'</div>'+
  '<span class="card-more">Подробнее <span aria-hidden="true">↗</span></span></div></article>';
+}
+let exclusiveBadgeId=0;
+function exclusiveBadge(text){
+ const id="exclusive-star-gradient-"+(++exclusiveBadgeId);
+ return '<span class="exclusive-feature-badge"><svg viewBox="0 0 136 128" aria-hidden="true" focusable="false"><defs><linearGradient id="'+id+'" x1="24%" y1="22%" x2="76%" y2="78%"><stop stop-color="#5500b8"/><stop offset=".42" stop-color="#a300aa"/><stop offset=".76" stop-color="#31004a"/><stop offset="1" stop-color="#090014"/></linearGradient></defs><path d="M68 0C80 43 92 54 136 64C92 73 80 86 68 128C56 86 44 73 0 64C44 54 56 43 68 0Z" fill="url(#'+id+')"/></svg><span>'+esc(text)+'</span></span>';
 }
 function photoList(c){const values=Array.isArray(c.photos)?c.photos:[];return values.map(p=>typeof p==="string"?p:p?.url||p?.src||p?.path).filter(Boolean)}
 function iconSvg(name){
@@ -76,7 +81,7 @@ function cafeDetails(c,customFeatures=[]){
  (c.address?'<p class="detail-address">'+esc(c.address)+'</p>':'')+
  (mapLink?link(mapLink,"Построить маршрут","route"):"")+
  (c.description?'<p class="detail-description">'+esc(c.description)+'</p>':'')+
- (tags.length||exclusive.length?'<div class="detail-features">'+tags.map(t=>'<span class="tag">'+featureIcon(t,customFeatures)+esc(featureName(t)==="Качественное зерно"?"Спешелти-кофе":featureName(t))+'</span>').join("")+exclusive.map(t=>'<span class="tag tag-exclusive">'+esc(t)+'</span>').join("")+'</div>':"")+
+ (tags.length||exclusive.length?'<div class="detail-features">'+tags.map(t=>'<span class="tag">'+featureIcon(t,customFeatures)+esc(featureName(t)==="Качественное зерно"?"Спешелти-кофе":featureName(t))+'</span>').join("")+exclusive.map(t=>exclusiveBadge(t)).join("")+'</div>':"")+
  extra+photosHtml+
  '<div class="detail-contacts">'+(phone?'<a class="detail-link" href="tel:'+esc(phoneHref)+'">'+iconSvg("phone")+esc(phone)+'</a>':"")+
  link(c.website,"Сайт","external")+link(c.telegram,"Telegram","telegram")+socialLinks+link(menuLink,"Меню","menu")+link(mapLink,"Яндекс Карты","map")+'</div></div>';
