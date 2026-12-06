@@ -68,7 +68,7 @@ function classifySocial(url){
  if(/facebook\.com$/.test(host))return ["Facebook","external"];
  return ["Социальная сеть","external"];
 }
-function routeHref(lon,lat){return "https://yandex.ru/maps/?rtext=~"+lat+","+lon+"&rtt= пешком".replace(" ","")}
+function routeHref(lon,lat){return "https://yandex.ru/maps/?rtext=~"+lat+","+lon+"&rtt=pedestrian"}
 function cafeDetails(c,customFeatures=[]){
  const photos=photoList(c),tags=tagsOf(c),exclusive=exclusiveOf(c);
  const phone=String(c.phone||"").trim(),phoneHref=phone.replace(/[^\d+]/g,"");
@@ -90,7 +90,7 @@ function cafeDetails(c,customFeatures=[]){
 function walkItems(data){return (data.walks||[]).filter(x=>x&&x.walk&&x.walk.status!=="draft").map(x=>x.walk)}
 function renderWalks(walks){
  if(!walks.length)return "";
- return '<section class="guide-section" id="walks"><div class="section-head"><h2 class="section-title">Маршруты</h2><span class="muted">'+walks.length+' прогулки</span></div><div class="walk-grid">'+walks.map((w,i)=>'<article class="walk-card"><div class="eyebrow">ПРОГУЛКА · '+esc(w.duration||"")+'</div><h3>'+esc(w.title||"Маршрут")+'</h3>'+(w.subtitle?'<p class="walk-subtitle">'+esc(w.subtitle)+'</p>':'')+(w.description?'<p>'+esc(w.description)+'</p>':'')+'<ol class="walk-stops">'+(w.stops||[]).map(s=>'<li><strong>'+esc(s.name||s.cafeName||s.type==="cafe"?"Кофейня": "Остановка")+'</strong>'+(s.description?'<span>'+esc(s.description)+'</span>':'')+(s.visit?'<small>'+esc(s.visit)+'</small>':'')+'</li>').join("")+'</ol>'+(w.stops||[]).some(s=>Array.isArray(s.coordinates))?'<a class="detail-link" target="_blank" rel="noopener" href="'+esc("https://yandex.ru/maps/?rtext="+(w.stops||[]).filter(s=>Array.isArray(s.coordinates)).map(s=>s.coordinates[1]+","+s.coordinates[0]).join("~")+"&rtt= пешком".replace(" ",""))+'">'+iconSvg("route")+'Построить маршрут</a>':"")+'</article>').join("")+'</div></section>';
+ return '<section class="guide-section" id="walks"><div class="section-head"><h2 class="section-title">Маршруты</h2><span class="muted">'+walks.length+' прогулки</span></div><div class="walk-grid">'+walks.map((w,i)=>'<article class="walk-card"><div class="eyebrow">ПРОГУЛКА · '+esc(w.duration||"")+'</div><h3>'+esc(w.title||"Маршрут")+'</h3>'+(w.subtitle?'<p class="walk-subtitle">'+esc(w.subtitle)+'</p>':'')+(w.description?'<p>'+esc(w.description)+'</p>':'')+'<ol class="walk-stops">'+(w.stops||[]).map(s=>'<li><strong>'+esc(s.name||s.cafeName||(s.type==="cafe"?"Кофейня":"Остановка"))+'</strong>'+(s.description?'<span>'+esc(s.description)+'</span>':'')+(s.visit?'<small>'+esc(s.visit)+'</small>':'')+'</li>').join("")+'</ol>'+(w.stops||[]).some(s=>Array.isArray(s.coordinates))?'<a class="detail-link" target="_blank" rel="noopener" href="'+esc("https://yandex.ru/maps/?rtext="+(w.stops||[]).filter(s=>Array.isArray(s.coordinates)).map(s=>s.coordinates[1]+","+s.coordinates[0]).join("~")+"&rtt= пешком".replace(" ",""))+'">'+iconSvg("route")+'Построить маршрут</a>':"")+'</article>').join("")+'</div></section>';
 }
 function renderPlaces(places){
  const list=(places||[]).filter(p=>p&&p.name);
