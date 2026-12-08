@@ -83,17 +83,37 @@ function cafeCard(c, i) {
     '<div class="card-actions"><span>Подробнее →</span></div>' +
     '</div></article>';
 }
-function cafeDetails(c) {
+function cafeDetails(c, list) {
   const photos = (Array.isArray(c.photos) ? c.photos : []).map(p => typeof p === "string" ? p : p?.url || p?.src).filter(Boolean);
   const tags = tagsOf(c);
   const mapLink = c.mapUrl || (Number.isFinite(c.lat) && Number.isFinite(c.lon) ? "https://yandex.ru/maps/?pt=" + c.lon + "," + c.lat + "&z=17&l=map" : "");
   const route = Number.isFinite(c.lat) && Number.isFinite(c.lon) ? "https://yandex.ru/maps/?rtext=~" + c.lat + "," + c.lon + "&rtt=pedestrian" : mapLink;
-  return '<div class="cafe-detail-content"><div class="detail-heading"><div><div class="eyebrow">Кофейня</div><h2>' + esc(c.name || "Кофейня") + '</h2></div>' +
+  const siblings = c.branchGroup ? list.filter(x => x.branchGroup === c.branchGroup && x.id !== c.id) : [];
+  const n = siblings.length;
+  const word = n === 1 ? "кофейня" : (n > 1 && n < 5 ? "кофейни" : "кофеен");
+  const gallery = photos.length ? (
+    '<div class="carousel">' +
+      '<img class="car-main" src="' + esc(asset(photos[0])) + '" alt="' + esc(c.name || "") + '">' +
+      (photos.length > 1 ? '<button type="button" class="car-nav car-prev" aria-label="Предыдущее фото">‹</button><button type="button" class="car-nav car-next" aria-label="Следующее фото">›</button><span class="car-count">1 / ' + photos.length + '</span>' : '') +
+    '</div>' +
+    (photos.length > 1 ? '<div class="thumbs">' + photos.map((p, i) => '<button type="button" class="thumb' + (i === 0 ? ' on' : '') + '" data-slide="' + i + '"><img src="' + esc(asset(p)) + '" alt=""></button>').join('') + '</div>' : '')
+  ) : '';
+  const branches = n ? (
+    '<button type="button" class="branches-toggle" aria-expanded="false">' +
+      '<span class="branches-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>' +
+      '<span class="branches-copy"><strong>Все филиалы</strong><span>Ещё ' + n + ' ' + word + ' в городе</span></span>' +
+      '<span class="branches-arrow" aria-hidden="true">→</span>' +
+    '</button>' +
+    '<div class="branches-list" hidden>' + siblings.map(s => '<button type="button" class="branch-item" data-cafe-id="' + esc(s.id) + '"><strong>' + esc(s.name) + '</strong><span>' + esc(s.address || "") + '</span></button>').join('') + '</div>'
+  ) : '';
+  return '<div class="cafe-detail-content"><div class="detail-heading"><div><h2>' + esc(c.name || "Кофейня") + '</h2></div>' +
     '<button class="detail-close" type="button" aria-label="Закрыть">×</button></div>' +
     (c.address ? '<p class="detail-address">' + esc(c.address) + '</p>' : '') +
+    (Number.isFinite(c.lat) && Number.isFinite(c.lon) ? '<button type="button" class="copy-coords" data-coords="' + esc(c.lat + ", " + c.lon) + '">Скопировать координаты</button>' : '') +
     (route ? '<a class="detail-route" href="' + esc(route) + '" target="_blank" rel="noopener">Построить маршрут</a>' : '') +
-    (photos.length ? '<div class="detail-gallery">' + photos.slice(0, 6).map((p, i) => '<img loading="lazy" src="' + esc(asset(p)) + '" alt="' + esc(c.name || "") + ' — фото ' + (i + 1) + '">' ).join('') + '</div>' : '') +
+    gallery +
     (c.description ? '<p class="detail-description">' + esc(c.description) + '</p>' : '') +
+    branches +
     (tags.length ? '<div class="detail-features">' + tags.map(t => '<span class="tag">' + featureIcon(t) + esc(labelFeature(t)) + '</span>').join('') + '</div>' : '') +
     (c.hours ? '<div class="detail-field"><span>Часы работы</span><p>' + esc(c.hours) + '</p></div>' : '') +
     '<div class="detail-contacts">' +
@@ -188,10 +208,23 @@ async function render() {
     const featureRow = document.querySelector("#feature-row");
     let activeTag = "";
 
+    let slides = [];
+    let slide = 0;
+    function showSlide(n) {
+      if (!slides.length) return;
+      slide = (n + slides.length) % slides.length;
+      const img = dialog.querySelector(".car-main");
+      if (img) img.src = asset(slides[slide]);
+      const count = dialog.querySelector(".car-count");
+      if (count) count.textContent = (slide + 1) + " / " + slides.length;
+      dialog.querySelectorAll(".thumb").forEach((b, i) => b.classList.toggle("on", i === slide));
+    }
     function openCard(i) {
       const cafe = list[i];
       if (!cafe) return;
-      dialog.innerHTML = cafeDetails(cafe);
+      slides = (Array.isArray(cafe.photos) ? cafe.photos : []).map(p => typeof p === "string" ? p : p?.url || p?.src).filter(Boolean);
+      slide = 0;
+      dialog.innerHTML = cafeDetails(cafe, list);
       if (!dialog.open) dialog.showModal();
     }
     function applyFilters() {
@@ -208,7 +241,32 @@ async function render() {
       if (card) openCard(Number(card.dataset.cafeIndex));
     });
     dialog.addEventListener("click", e => {
-      if (e.target === dialog || e.target.closest(".detail-close")) dialog.close();
+      if (e.target === dialog || e.target.closest(".detail-close")) { dialog.close(); return; }
+      if (e.target.closest(".car-prev")) { showSlide(slide - 1); return; }
+      if (e.target.closest(".car-next")) { showSlide(slide + 1); return; }
+      const thumb = e.target.closest(".thumb");
+      if (thumb) { showSlide(Number(thumb.dataset.slide)); return; }
+      const copy = e.target.closest(".copy-coords");
+      if (copy) {
+        const text = copy.dataset.coords || "";
+        const done = () => { copy.textContent = "Координаты скопированы"; };
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done).catch(done);
+        else done();
+        return;
+      }
+      const toggle = e.target.closest(".branches-toggle");
+      if (toggle) {
+        const box = dialog.querySelector(".branches-list");
+        const open = box.hidden;
+        box.hidden = !open;
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        return;
+      }
+      const branch = e.target.closest(".branch-item");
+      if (branch) {
+        const idx = list.findIndex(c => c.id === branch.dataset.cafeId);
+        if (idx >= 0) openCard(idx);
+      }
     });
     input.addEventListener("input", applyFilters);
     featureRow.addEventListener("click", e => {
