@@ -111,10 +111,10 @@ header.site-header{
   border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;font-size:13px;
   display:none;align-items:center;gap:8px;margin-left:auto;
 }
-@media(max-width:720px){
+@media(max-width:900px){
   .features-toggle{display:inline-flex}
-  .feature-row{display:none}
-  .feature-row.open{display:flex}
+  .feature-row{display:none !important}
+  .feature-row.open{display:flex !important}
 }
 
 .feature-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
