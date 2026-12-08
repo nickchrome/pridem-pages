@@ -122,33 +122,51 @@ function cafeDetails(c, list) {
       (mapLink ? '<a class="detail-link" href="' + esc(mapLink) + '" target="_blank" rel="noopener">Яндекс Карты</a>' : '') +
     '</div></div>';
 }
-function markerIcon() {
-  const html = '<div class="pridem-marker"><svg viewBox="0 0 24 24" fill="none" stroke="#7a2e1e" stroke-width="1.8"><path d="M8 8h8v8H8z"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/><path d="M7.5 7.5l2 2M14.5 14.5l2 2M14.5 7.5l2-2M7.5 16.5l2-2"/></svg></div>';
-  return L.divIcon({ className: "", html, iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -14] });
-}
-function initMap(list) {
+const YANDEX_MAPS_KEY = "3cda0ee1-5c11-410f-bce8-f35a2441b304";
+function initMap(list, onPick) {
   const el = document.getElementById("city-map");
   if (!el) return;
-  const valid = list.filter(c => Number.isFinite(c.lat) && Number.isFinite(c.lon));
+  const valid = list.map((c, i) => ({ c, i })).filter(({ c }) => Number.isFinite(c.lat) && Number.isFinite(c.lon));
   if (!valid.length) return;
   const load = () => new Promise((resolve, reject) => {
-    if (window.L) return resolve();
-    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"; document.head.appendChild(css);
-    const s = document.createElement("script"); s.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"; s.onload = resolve; s.onerror = reject; document.head.appendChild(s);
+    if (window.ymaps) return resolve();
+    const s = document.createElement("script");
+    s.src = "https://api-maps.yandex.ru/2.1/?apikey=" + encodeURIComponent(YANDEX_MAPS_KEY) + "&lang=ru_RU";
+    s.onload = () => window.ymaps.ready(resolve);
+    s.onerror = reject;
+    document.head.appendChild(s);
   });
   load().then(() => {
-    const map = L.map(el, { scrollWheelZoom: false }).setView([
-      valid.reduce((a, c) => a + c.lat, 0) / valid.length,
-      valid.reduce((a, c) => a + c.lon, 0) / valid.length
-    ], 13);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(map);
-    const bounds = [];
-    const icon = markerIcon();
-    valid.forEach(c => {
-      L.marker([c.lat, c.lon], { icon }).addTo(map).bindPopup("<strong>" + esc(c.name) + "</strong><br>" + esc(c.address || ""));
-      bounds.push([c.lat, c.lon]);
+    const map = new ymaps.Map(el, {
+      center: [valid[0].c.lat, valid[0].c.lon],
+      zoom: 13,
+      controls: ["zoomControl"]
+    }, { suppressMapOpenBlock: true });
+    map.behaviors.disable("scrollZoom");
+    const MarkerLayout = ymaps.templateLayoutFactory.createClass(
+      '<div class="pridem-marker"><svg viewBox="0 0 24 24" fill="none" stroke="#7a2e1e" stroke-width="1.8"><path d="M8 8h8v8H8z"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/><path d="M7.5 7.5l2 2M14.5 14.5l2 2M14.5 7.5l2-2M7.5 16.5l2-2"/></svg></div>'
+    );
+    const clusterer = new ymaps.Clusterer({
+      preset: "islands#brownClusterIcons",
+      groupByCoordinates: false,
+      clusterDisableClickZoom: false,
+      gridSize: 64
     });
-    if (bounds.length > 1) map.fitBounds(bounds, { padding: [28, 28] });
+    const marks = valid.map(({ c, i }) => {
+      const mark = new ymaps.Placemark([c.lat, c.lon], {
+        hintContent: c.name || ""
+      }, {
+        iconLayout: MarkerLayout,
+        iconShape: { type: "Circle", coordinates: [14, 14], radius: 16 },
+        iconOffset: [-14, -14]
+      });
+      mark.events.add("click", () => { if (onPick) onPick(i); });
+      return mark;
+    });
+    clusterer.add(marks);
+    map.geoObjects.add(clusterer);
+    const bounds = clusterer.getBounds();
+    if (bounds) map.setBounds(bounds, { checkZoomRange: true, zoomMargin: 36 });
   }).catch(() => { el.innerHTML = '<div class="map-unavailable">Карта временно недоступна</div>'; });
 }
 
@@ -297,7 +315,7 @@ async function render() {
       mapSection.hidden = true; listSection.hidden = false;
     });
     listSection.hidden = true;
-    initMap(list);
+    initMap(list, openCard);
   } catch (e) {
     console.error(e);
     appRoot.innerHTML = '<p class="empty">Не удалось загрузить каталог. Обновите страницу.</p>';

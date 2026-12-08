@@ -133,8 +133,9 @@ header.site-header{
 .pridem-marker{
   width:28px;height:28px;border-radius:50%;background:#fff;border:1.5px solid #7a2e1e;
   display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px #0003;
+  transform:translate(-14px,-14px);
 }
-.pridem-marker svg{width:16px;height:16px}
+.pridem-marker svg{width:16px;height:16px;display:block}
 
 /* CAFE LIST — horizontal cards on mobile like original */
 .cafe-grid{display:flex;flex-direction:column;gap:12px}
