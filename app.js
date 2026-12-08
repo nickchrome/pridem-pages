@@ -2,6 +2,7 @@ const ROOT = new URL("./", document.querySelector('script[src$="app.js"]').src);
 const appRoot = document.querySelector("#app");
 const cityNames = {cheboksary:"Чебоксары","5gorsk":"Пятигорск",novoross:"Новороссийск",voronezh:"Воронеж",krasnodar:"Краснодар"};
 const cityColors = {cheboksary:"#562510",novoross:"#244B72",krasnodar:"#C49A45",voronezh:"#426348","5gorsk":"#826BA0"};
+const cityOrder = ["cheboksary","novoross","krasnodar","voronezh","5gorsk"];
 const ESC = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ESC[c]);
 const asset = p => {
@@ -20,7 +21,6 @@ const aliases = {
 };
 const featureName = n => aliases[n] || n;
 const tagsOf = c => (Array.isArray(c.tags) ? c.tags : []).map(t => featureName(typeof t === "string" ? t : t?.label || t?.name || "")).filter(Boolean);
-
 const FEATURE_ICONS = {
   "Качественное зерно": '<path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/>',
   "Завтраки": '<circle cx="12" cy="12" r="5"/><path d="M2 3v6c0 2 3 2 3 0V3M3.5 3v18M22 3c-3 3-3 8 0 8V3Zm0 8v10"/>',
@@ -30,18 +30,21 @@ const FEATURE_ICONS = {
   "Можно с питомцами": '<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>',
   "Необычный интерьер": '<path d="M10.293 2.293a1 1 0 0 1 1.414 0l2.5 2.5 5.994 1.227a1 1 0 0 1 .506 1.687l-7 7a1 1 0 0 1-1.687-.506l-1.227-5.994-2.5-2.5a1 1 0 0 1 0-1.414z"/><path d="m14.207 4.793-3.414 3.414"/><path d="M3 20a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m9.086 6.5-4.793 4.793a1 1 0 0 0-.18 1.17L7 18"/>'
 };
-
 function featureIcon(name) {
   const n = featureName(name);
-  if (n === "Есть столики на улице") {
-    return '<img class="feature-icon" src="' + esc(outdoorIcon) + '" alt="" width="19" height="19">';
-  }
+  if (n === "Есть столики на улице") return '<img class="feature-icon" src="' + esc(outdoorIcon) + '" alt="" width="18" height="18">';
   const path = FEATURE_ICONS[n] || '<circle cx="12" cy="12" r="8"/>';
-  return '<svg class="feature-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+  return '<svg class="feature-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
 }
 function labelFeature(t) { return t === "Качественное зерно" ? "Спешелти-кофе" : t; }
 function citySlug() {
   return decodeURIComponent(location.pathname.slice(ROOT.pathname.length).replace(/^\/+|\/+$/g, "")) || null;
+}
+function sortCities(cities) {
+  return [...cities].sort((a, b) => {
+    const ia = cityOrder.indexOf(a.slug); const ib = cityOrder.indexOf(b.slug);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
 }
 function setHeader(citySlugVal) {
   const header = document.querySelector("header.site-header");
@@ -49,7 +52,7 @@ function setHeader(citySlugVal) {
   const homeHref = ROOT.href;
   const brandHref = citySlugVal ? new URL(citySlugVal + "/", ROOT).href : homeHref;
   header.innerHTML =
-    '<a class="brand-logo" href="' + esc(brandHref) + '" aria-label="Придём"><img src="' + esc(logoUrl) + '" alt="Придём" width="180" height="90" onerror="this.onerror=null;this.src=\'https://pridem.cc/pridem-logo-clean.png\'"></a>' +
+    '<a class="brand-logo" href="' + esc(brandHref) + '" aria-label="Придём"><img src="' + esc(logoUrl) + '" alt="Придём" width="180" height="90"></a>' +
     '<nav class="guide-nav" aria-label="Навигация">' +
       (citySlugVal
         ? '<a href="#map-section">Карта</a><a href="#cafes-section">Список</a><a href="' + esc(homeHref) + '">Сменить город</a>'
@@ -62,7 +65,7 @@ function cityLink(city) {
   return '<a class="city-link" href="' + esc(city.slug) + '/" style="--city-accent:' + esc(color) + '">' +
     '<span class="city-name">' + esc(city.name || cityNames[city.slug] || city.slug) + '</span>' +
     '<span class="city-end">' + status +
-    '<span class="city-arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></span>' +
+    '<span class="city-arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>' +
     '</span></a>';
 }
 function cafeCard(c, i) {
@@ -72,11 +75,12 @@ function cafeCard(c, i) {
   const address = c.address || "";
   const tags = tagsOf(c).slice(0, 4);
   return '<article class="cafe-card" role="button" tabindex="0" data-cafe-index="' + i + '" aria-label="Подробнее о кофейне ' + esc(name) + '">' +
-    (first ? '<img loading="lazy" src="' + esc(asset(first)) + '" alt="' + esc(name) + '">' : '') +
+    (first ? '<img loading="lazy" src="' + esc(asset(first)) + '" alt="' + esc(name) + '">' : '<img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">') +
     '<div class="cafe-info"><h2>' + esc(name) + '</h2>' +
     (address ? '<p class="cafe-address">' + esc(address) + '</p>' : '') +
     (c.description ? '<p class="cafe-preview">' + esc(c.description) + '</p>' : '') +
     (tags.length ? '<div class="mini-tags">' + tags.map(t => '<span class="tag">' + featureIcon(t) + esc(labelFeature(t)) + '</span>').join('') + '</div>' : '') +
+    '<div class="card-actions"><span>Подробнее →</span></div>' +
     '</div></article>';
 }
 function cafeDetails(c) {
@@ -87,16 +91,20 @@ function cafeDetails(c) {
   return '<div class="cafe-detail-content"><div class="detail-heading"><div><div class="eyebrow">Кофейня</div><h2>' + esc(c.name || "Кофейня") + '</h2></div>' +
     '<button class="detail-close" type="button" aria-label="Закрыть">×</button></div>' +
     (c.address ? '<p class="detail-address">' + esc(c.address) + '</p>' : '') +
-    (route ? '<a class="detail-link" href="' + esc(route) + '" target="_blank" rel="noopener">Построить маршрут ↗</a>' : '') +
+    (route ? '<a class="detail-route" href="' + esc(route) + '" target="_blank" rel="noopener">Построить маршрут</a>' : '') +
+    (photos.length ? '<div class="detail-gallery">' + photos.slice(0, 6).map((p, i) => '<img loading="lazy" src="' + esc(asset(p)) + '" alt="' + esc(c.name || "") + ' — фото ' + (i + 1) + '">' ).join('') + '</div>' : '') +
     (c.description ? '<p class="detail-description">' + esc(c.description) + '</p>' : '') +
     (tags.length ? '<div class="detail-features">' + tags.map(t => '<span class="tag">' + featureIcon(t) + esc(labelFeature(t)) + '</span>').join('') + '</div>' : '') +
     (c.hours ? '<div class="detail-field"><span>Часы работы</span><p>' + esc(c.hours) + '</p></div>' : '') +
-    (photos.length ? '<div class="detail-gallery">' + photos.map((p, i) => '<img loading="lazy" src="' + esc(asset(p)) + '" alt="' + esc(c.name || "") + ' — фото ' + (i + 1) + '">' ).join('') + '</div>' : '') +
     '<div class="detail-contacts">' +
-      (c.telegram ? '<a class="detail-link" href="' + esc(c.telegram) + '" target="_blank" rel="noopener">Telegram ↗</a>' : '') +
-      (c.website ? '<a class="detail-link" href="' + esc(c.website) + '" target="_blank" rel="noopener">Сайт ↗</a>' : '') +
-      (mapLink ? '<a class="detail-link" href="' + esc(mapLink) + '" target="_blank" rel="noopener">Яндекс Карты ↗</a>' : '') +
+      (c.telegram ? '<a class="detail-link" href="' + esc(c.telegram) + '" target="_blank" rel="noopener">Telegram</a>' : '') +
+      (c.website ? '<a class="detail-link" href="' + esc(c.website) + '" target="_blank" rel="noopener">Сайт</a>' : '') +
+      (mapLink ? '<a class="detail-link" href="' + esc(mapLink) + '" target="_blank" rel="noopener">Яндекс Карты</a>' : '') +
     '</div></div>';
+}
+function markerIcon() {
+  const html = '<div class="pridem-marker"><svg viewBox="0 0 24 24" fill="none" stroke="#7a2e1e" stroke-width="1.8"><path d="M8 8h8v8H8z"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/><path d="M7.5 7.5l2 2M14.5 14.5l2 2M14.5 7.5l2-2M7.5 16.5l2-2"/></svg></div>';
+  return L.divIcon({ className: "", html, iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -14] });
 }
 function initMap(list) {
   const el = document.getElementById("city-map");
@@ -115,11 +123,12 @@ function initMap(list) {
     ], 13);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(map);
     const bounds = [];
+    const icon = markerIcon();
     valid.forEach(c => {
-      L.marker([c.lat, c.lon]).addTo(map).bindPopup("<strong>" + esc(c.name) + "</strong><br>" + esc(c.address || ""));
+      L.marker([c.lat, c.lon], { icon }).addTo(map).bindPopup("<strong>" + esc(c.name) + "</strong><br>" + esc(c.address || ""));
       bounds.push([c.lat, c.lon]);
     });
-    if (bounds.length > 1) map.fitBounds(bounds, { padding: [24, 24] });
+    if (bounds.length > 1) map.fitBounds(bounds, { padding: [28, 28] });
   }).catch(() => { el.innerHTML = '<div class="map-unavailable">Карта временно недоступна</div>'; });
 }
 
@@ -129,10 +138,11 @@ async function render() {
     setHeader(slug);
     if (!slug) {
       const index = await fetch(new URL("data/index.json", ROOT)).then(r => { if (!r.ok) throw Error(); return r.json(); });
+      const cities = sortCities(index.cities || []);
       appRoot.innerHTML =
         '<section class="home-hero"><div class="eyebrow">Независимые городские гиды</div>' +
         '<h1>Куда придём?</h1><p>Открывай кофейни и интересные места своего города.</p></section>' +
-        '<div class="city-list" id="cities">' + index.cities.map(cityLink).join("") + '</div>' +
+        '<div class="city-list" id="cities">' + cities.map(cityLink).join("") + '</div>' +
         '<section class="home-support" id="support"><div><h2>Город раскрывается за чашкой кофе.</h2>' +
         '<p>У каждой кофейни свой характер. «Придём» помогает открывать новые места и находить те, в которые хочется возвращаться.</p></div>' +
         '<div class="support-card"><p>Поддержи «Придём», чтобы на карте появлялось больше кофеен, новых городов и авторских маршрутов.</p>' +
@@ -149,7 +159,7 @@ async function render() {
       '<a class="back" href="' + esc(ROOT.href) + '">← Все города</a>' +
       '<section class="city-hero">' +
         '<div class="eyebrow">Независимый городской гид</div>' +
-        '<h1>Кофейни <span class="city-title-muted">' + esc(title) + '</span></h1>' +
+        '<h1><span class="title-accent">Кофейни</span> <span class="city-title-muted">' + esc(title) + '</span></h1>' +
         '<img class="hero-monument" src="' + esc(monumentUrl) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'">' +
       '</section>' +
       '<div class="toolbar-row">' +
@@ -162,6 +172,7 @@ async function render() {
           '<button type="button" id="view-map" class="on">На карте</button>' +
           '<button type="button" id="view-list">Списком</button>' +
         '</div>' +
+        '<button type="button" class="features-toggle" id="features-toggle">Особенности</button>' +
       '</div>' +
       '<div class="feature-row" id="feature-row">' +
         allTags.map(t => '<button type="button" data-tag="' + esc(t) + '" aria-pressed="false">' + featureIcon(t) + '<span>' + esc(labelFeature(t)) + '</span></button>').join('') +
@@ -211,6 +222,9 @@ async function render() {
         b.setAttribute("aria-pressed", on ? "true" : "false");
       });
       applyFilters();
+    });
+    document.querySelector("#features-toggle")?.addEventListener("click", () => {
+      featureRow.classList.toggle("open");
     });
     const mapBtn = document.querySelector("#view-map");
     const listBtn = document.querySelector("#view-list");
