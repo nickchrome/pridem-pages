@@ -10,7 +10,13 @@ const asset = p => {
   return path ? new URL("assets/" + String(path).replace(/^\//, ""), ROOT).href : "";
 };
 const logoUrl = "https://pridem.cc/pridem-logo-clean.png";
-const monumentUrl = new URL("assets/monument-hero-warm.webp", ROOT).href;
+const pinUrl = new URL("assets/coffee-ornament-pin.webp", ROOT).href;
+function monumentSrc(data) {
+  const path = data?.artwork?.monument;
+  if (!path) return asset("/monument-hero-warm.webp");
+  if (/^(https?:|data:)/.test(path)) return path;
+  return asset(path);
+}
 const outdoorIcon = new URL("assets/original-icons/outdoor-chair-sun.png", ROOT).href;
 const cafes = d => (d?.catalog?.shops || []).filter(c => c && !c.hidden && !c.demo);
 const aliases = {
@@ -123,11 +129,17 @@ function cafeDetails(c, list) {
     '</div></div>';
 }
 const YANDEX_MAPS_KEY = "3cda0ee1-5c11-410f-bce8-f35a2441b304";
-function initMap(list, onPick) {
+function initMap(list, onPick, places) {
   const el = document.getElementById("city-map");
   if (!el) return;
   const valid = list.map((c, i) => ({ c, i })).filter(({ c }) => Number.isFinite(c.lat) && Number.isFinite(c.lon));
-  if (!valid.length) return;
+  const venues = [];
+  for (const place of places || []) {
+    for (const v of place.venues || []) {
+      if (v && v.visible !== false && Number.isFinite(v.lat) && Number.isFinite(v.lon)) venues.push({ v, place });
+    }
+  }
+  if (!valid.length && !venues.length) return;
   const load = () => new Promise((resolve, reject) => {
     if (window.ymaps) return resolve();
     const s = document.createElement("script");
@@ -137,17 +149,15 @@ function initMap(list, onPick) {
     document.head.appendChild(s);
   });
   load().then(() => {
+    const first = valid[0]?.c || venues[0].v;
     const map = new ymaps.Map(el, {
-      center: [valid[0].c.lat, valid[0].c.lon],
+      center: [first.lat, first.lon],
       zoom: 13,
       controls: ["zoomControl"]
     }, { suppressMapOpenBlock: true });
     map.behaviors.disable("scrollZoom");
-    const MarkerLayout = ymaps.templateLayoutFactory.createClass(
-      '<div class="pridem-marker"><svg viewBox="0 0 24 24" fill="none" stroke="#7a2e1e" stroke-width="1.8"><path d="M8 8h8v8H8z"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/><path d="M7.5 7.5l2 2M14.5 14.5l2 2M14.5 7.5l2-2M7.5 16.5l2-2"/></svg></div>'
-    );
     const clusterer = new ymaps.Clusterer({
-      preset: "islands#brownClusterIcons",
+      preset: "islands#redClusterIcons",
       groupByCoordinates: false,
       clusterDisableClickZoom: false,
       gridSize: 64
@@ -156,17 +166,34 @@ function initMap(list, onPick) {
       const mark = new ymaps.Placemark([c.lat, c.lon], {
         hintContent: c.name || ""
       }, {
-        iconLayout: MarkerLayout,
-        iconShape: { type: "Circle", coordinates: [14, 14], radius: 16 },
-        iconOffset: [-14, -14]
+        iconLayout: "default#image",
+        iconImageHref: pinUrl,
+        iconImageSize: [36, 36],
+        iconImageOffset: [-18, -18]
       });
       mark.events.add("click", () => { if (onPick) onPick(i); });
       return mark;
     });
     clusterer.add(marks);
     map.geoObjects.add(clusterer);
-    const bounds = clusterer.getBounds();
-    if (bounds) map.setBounds(bounds, { checkZoomRange: true, zoomMargin: 36 });
+    venues.forEach(({ v, place }) => {
+      const href = place.logo ? asset(place.logo) : pinUrl;
+      const mark = new ymaps.Placemark([v.lat, v.lon], {
+        hintContent: place.name || v.name || "",
+        balloonContent: "<strong>" + esc(place.name || "") + "</strong><br>" + esc(v.name || "") + "<br>" + esc(v.address || "")
+      }, {
+        iconLayout: "default#image",
+        iconImageHref: href,
+        iconImageSize: [44, 44],
+        iconImageOffset: [-22, -22]
+      });
+      map.geoObjects.add(mark);
+    });
+    const all = [
+      ...valid.map(({ c }) => [c.lat, c.lon]),
+      ...venues.map(({ v }) => [v.lat, v.lon])
+    ];
+    if (all.length > 1) map.setBounds(ymaps.util.bounds.fromPoints(all), { checkZoomRange: true, zoomMargin: 36 });
   }).catch(() => { el.innerHTML = '<div class="map-unavailable">Карта временно недоступна</div>'; });
 }
 
@@ -315,7 +342,7 @@ async function render() {
       mapSection.hidden = true; listSection.hidden = false;
     });
     listSection.hidden = true;
-    initMap(list, openCard);
+    initMap(list, openCard, data.catalog?.places || []);
   } catch (e) {
     console.error(e);
     appRoot.innerHTML = '<p class="empty">Не удалось загрузить каталог. Обновите страницу.</p>';

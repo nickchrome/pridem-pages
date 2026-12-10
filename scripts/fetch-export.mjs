@@ -86,9 +86,10 @@ for (const path of allAssets) {
 
 await cp("assets/original-icons", join(root, "assets", "original-icons"), { recursive: true });
 // Branding assets used by the static frontend
-for (const name of ["pridem-logo-clean.png", "monument-hero-warm.webp"]) {
+for (const name of ["pridem-logo-clean.png", "monument-hero-warm.webp", "coffee-ornament-pin.webp", "favicon-32.png", "apple-touch-icon.png", "cinemacheb-logo-small.webp"]) {
   try { await copyFile(join("assets", name), join(root, "assets", name)); } catch {}
 }
+
 await copyFile("index.html", join(root, "index.html"));
 await copyFile("app.js", join(root, "app.js"));
 await copyFile("styles.css", join(root, "styles.css"));
