@@ -123,7 +123,8 @@ function cafeDetails(c, list) {
     (tags.length ? '<div class="detail-features">' + tags.map(t => '<span class="tag">' + featureIcon(t) + esc(labelFeature(t)) + '</span>').join('') + '</div>' : '') +
     (c.hours ? '<div class="detail-field"><span>Часы работы</span><p>' + esc(c.hours) + '</p></div>' : '') +
     '<div class="detail-contacts">' +
-      (c.telegram ? '<a class="detail-link" href="' + esc(c.telegram) + '" target="_blank" rel="noopener">Telegram</a>' : '') +
+      (c.telegram ? '<a class="detail-link" href="' + esc(c.telegram) + '" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>Telegram</a>' : '') +
+      (c.vk ? '<a class="detail-link" href="' + esc(c.vk) + '" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 7.5h2.2c.1 3.4 1.6 5.1 2.8 5.6V7.5H11v3.2c1.2-.1 2.4-1.7 2.8-3.2H16c-.4 2.1-2 3.7-3.1 4.3 1.1.5 2.9 1.9 3.6 4.2h-2.2c-.5-1.6-1.8-2.8-3.3-3v3H9.1v-3c-1.6.2-3.1 1.5-3.6 3H3.4c.8-2.5 2.7-4 3.6-4.5C6 10.8 4.3 9.2 4 7.5Z"/></svg>ВКонтакте</a>' : '') +
       (c.website ? '<a class="detail-link" href="' + esc(c.website) + '" target="_blank" rel="noopener">Сайт</a>' : '') +
       (mapLink ? '<a class="detail-link" href="' + esc(mapLink) + '" target="_blank" rel="noopener">Яндекс Карты</a>' : '') +
     '</div></div>';
