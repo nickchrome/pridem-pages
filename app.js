@@ -225,7 +225,7 @@ async function render() {
       '<section class="city-hero">' +
         '<div class="eyebrow">Независимый городской гид</div>' +
         '<h1><span class="title-accent">Кофейни</span> <span class="city-title-muted">' + esc(title) + '</span></h1>' +
-        '<img class="hero-monument" src="' + esc(monumentUrl) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'">' +
+        '<img class="hero-monument" src="' + esc(monumentSrc(data)) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'">' +
       '</section>' +
       '<div class="toolbar-row">' +
         '<div class="search-box">' +
