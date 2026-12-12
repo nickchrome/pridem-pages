@@ -87,7 +87,7 @@ for (const path of allAssets) {
 await cp("assets/original-icons", join(root, "assets", "original-icons"), { recursive: true });
 await cp("assets/fonts", join(root, "assets", "fonts"), { recursive: true });
 // Branding assets used by the static frontend
-for (const name of ["pridem-logo-clean.png", "monument-hero-warm.webp", "coffee-ornament-pin.webp", "favicon-32.png", "apple-touch-icon.png", "cinemacheb-logo-small.webp"]) {
+for (const name of ["pridem-logo-clean.png", "monument-hero-warm.webp", "coffee-ornament-pin.webp", "coffee-marker-neutral.svg", "favicon-32.png", "apple-touch-icon.png", "cinemacheb-logo-small.webp"]) {
   try { await copyFile(join("assets", name), join(root, "assets", name)); } catch {}
 }
 
@@ -97,14 +97,26 @@ await copyFile("styles.css", join(root, "styles.css"));
 await writeFile(join(root, ".nojekyll"), "");
 
 const html = await readFile("index.html", "utf8");
+const pageHtml = (depth, title) => "../".repeat(depth).length
+  ? html
+      .replaceAll('href="./', 'href="' + "../".repeat(depth))
+      .replaceAll('src="./', 'src="' + "../".repeat(depth))
+      .replace("<title>Придём — городской гид</title>", "<title>" + title + "</title>")
+  : html;
 for (const city of index.cities) {
   const dir = join(root, city.slug);
   await mkdir(dir, { recursive: true });
-  const cityHtml = html
-    .replace('href="./styles.css"', 'href="../styles.css"')
-    .replace('src="./app.js"', 'src="../app.js"')
-    .replace("<title>Придём — городской гид</title>", `<title>Придём — ${city.name || city.slug}</title>`);
-  await writeFile(join(dir, "index.html"), cityHtml);
+  await writeFile(join(dir, "index.html"), pageHtml(1, "Придём — " + (city.name || city.slug)));
+  const snap = JSON.parse(await readFile(join(root, "data", city.slug + ".json"), "utf8"));
+  const walks = (snap.walks || []).map(w => w.walk || w).filter(w => w && w.slug && w.status !== "draft");
+  const routesDir = join(dir, "routes");
+  await mkdir(routesDir, { recursive: true });
+  await writeFile(join(routesDir, "index.html"), pageHtml(2, "Маршруты — " + (city.name || city.slug)));
+  for (const walk of walks) {
+    const walkDir = join(routesDir, walk.slug);
+    await mkdir(walkDir, { recursive: true });
+    await writeFile(join(walkDir, "index.html"), pageHtml(3, walk.title + " — " + (city.name || city.slug)));
+  }
 }
 
 console.log(

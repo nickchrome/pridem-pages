@@ -26,13 +26,30 @@ header.site-header{
   margin:0 4%;padding:16px 0;
 }
 .brand-logo img{height:48px;width:auto;display:block}
-.guide-nav{display:flex;gap:24px;font-size:13px}
-.guide-nav a{opacity:.85}
-.guide-nav a:hover{opacity:1}
-@media(max-width:720px){
-  .guide-nav{display:none}
+.guide-navigation{position:relative}
+.guide-navigation nav{display:flex;gap:28px;align-items:center;font-size:13px;font-weight:550}
+.guide-navigation nav a{opacity:.85;border-bottom:2px solid transparent;padding:8px 0}
+.guide-navigation nav a:hover,.guide-navigation nav a[aria-current="page"]{opacity:1;color:var(--accent);border-color:var(--yellow)}
+.navigation-toggle{
+  display:none;background:transparent;border:0;border-radius:10px;
+  min-width:44px;min-height:44px;padding:8px;place-items:center;
+}
+.navigation-toggle .icon-close{display:none}
+.navigation-toggle.is-open .icon-menu{display:none}
+.navigation-toggle.is-open .icon-close{display:block}
+@media(max-width:767px){
   .brand-logo img{height:40px}
-  header.site-header{margin:0 5%;padding:14px 0}
+  header.site-header{margin:0 5%;padding:10px 0;min-height:60px}
+  .navigation-toggle{display:grid}
+  .guide-navigation nav{
+    display:none;position:absolute;top:calc(100% + 8px);right:0;z-index:40;
+    flex-direction:column;align-items:stretch;gap:0;
+    min-width:190px;padding:8px;background:var(--paper);
+    border:1px solid var(--line);border-radius:12px;
+    box-shadow:0 8px 24px #211c1824;
+  }
+  .guide-navigation nav.navigation-open{display:flex}
+  .guide-navigation nav a{min-height:44px;padding:12px;border:0;display:flex;align-items:center}
 }
 
 /* HOME */
@@ -133,7 +150,46 @@ header.site-header{
 .feature-icon{width:18px;height:18px;flex:0 0 18px;color:#562510;object-fit:contain}
 
 /* MAP */
+.map-shell{position:relative}
 #city-map{height:min(52vh,440px);border-radius:16px;border:1px solid var(--line);overflow:hidden;background:#eee7da;margin:8px 0 20px}
+.map-pin{position:relative;width:24px;height:24px}
+.map-ornament{display:block;width:24px;height:24px;background-position:50%;background-size:contain;background-repeat:no-repeat}
+.map-ornament-cheboksary{background-image:url("assets/coffee-ornament-pin.webp")}
+.map-ornament-neutral{background-image:url("assets/coffee-marker-neutral.svg")}
+.map-cluster-count{
+  position:absolute;top:-2px;right:-8px;width:19px;height:19px;border-radius:50%;
+  border:2px solid var(--paper);background:var(--map-accent,var(--accent));color:#fff;
+  font:600 9px/1 var(--font-interface);display:grid;place-items:center;pointer-events:none;
+}
+.map-cluster-list{
+  z-index:6;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:min(300px,calc(100% - 24px));background:var(--paper);border:1px solid var(--line);
+  border-radius:14px;box-shadow:0 5px 24px #211c1830;overflow:hidden;
+}
+.map-cluster-list[hidden]{display:none}
+.map-cluster-list-heading{display:flex;justify-content:space-between;align-items:center;padding:0 4px 0 14px}
+.map-cluster-list h3{margin:0;font-size:15px;font-family:var(--font-heading)}
+.map-cluster-list-heading button{background:transparent;border:0;width:44px;height:44px}
+.map-cluster-list ul{list-style:none;margin:0;padding:0 8px 8px;max-height:min(175px,30dvh);overflow:y:auto}
+.map-cluster-list li+li{border-top:1px solid var(--line)}
+.map-cluster-list li button{display:block;width:100%;text-align:left;background:transparent;border:0;min-height:44px;padding:8px;font-size:13px;border-radius:8px}
+.map-cluster-list li button:hover{background:var(--yellow)}
+.city-about{margin:8px 0 28px;padding:18px 0;border-top:1px solid var(--line);max-width:640px}
+.city-about h2{margin:0 0 8px;font-size:22px}
+.city-about p{margin:0;color:var(--muted);line-height:1.55}
+.routes-page{padding:8px 5% 40px;max-width:880px}
+.routes-page h1{font-family:var(--font-heading);font-size:clamp(32px,6vw,48px);margin:8px 0 6px;color:var(--accent)}
+.route-list{display:grid;gap:14px;margin-top:18px}
+.route-card{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.route-card img{width:112px;height:84px;object-fit:cover;border-radius:10px;background:#eee7da}
+.route-card h2{margin:0 0 4px;font-size:18px}
+.route-card p{margin:0;color:var(--muted);font-size:13px}
+.route-meta{display:block;margin-top:6px;font-size:12px;color:var(--accent)}
+.walk-cover{width:100%;max-height:280px;object-fit:cover;border-radius:16px;margin:12px 0}
+.walk-stop{padding:14px 0;border-top:1px solid var(--line)}
+.walk-stop h3{margin:0 0 4px;font-size:16px}
+.walk-stop p{margin:0;font-size:14px;line-height:1.5}
+.walk-stop img{width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-top:8px}
 .map-unavailable{padding:40px;text-align:center;color:var(--muted)}
 .pridem-marker{
   width:28px;height:28px;border-radius:50%;background:#fff;border:1.5px solid #7a2e1e;
