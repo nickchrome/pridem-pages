@@ -31,16 +31,79 @@ const FEATURE_ICONS = {
   "Качественное зерно": '<path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/>',
   "Завтраки": '<circle cx="12" cy="12" r="5"/><path d="M2 3v6c0 2 3 2 3 0V3M3.5 3v18M22 3c-3 3-3 8 0 8V3Zm0 8v10"/>',
   "Десерты": '<path d="M16 13H3"/><path d="M16 17H3"/><path d="m7.2 7.9-3.388 2.5A2 2 0 0 0 3 12.01V20a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-8.654c0-2-2.44-6.026-6.44-8.026a1 1 0 0 0-1.082.057L10.4 5.6"/><circle cx="9" cy="7" r="2"/>',
-  "Полноценная еда": '<path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M7 21h10"/><path d="M19.5 12 22 6"/><path d="M16.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.73 1.62"/><path d="M11.25 3c.27.1.8.53.74 1.36-.05.83-.93 1.2-.98 2.02-.06.78.33 1.24.72 1.62"/><path d="M6.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.73 1.62"/>',
+  "Полноценная еда": '<path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M7 21h10"/><path d="M19.5 12 22 6"/><path d="M16.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.73 1.62"/><path d="M11.25 3c.27.1.8.53.74 1.36-.05.83-.93 1.2-.98 2.02-.06.78.33 1.24.72 1.62"/><path d="M6.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.74 1.62"/>',
   "Можно с ноутбуком": '<path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"/><path d="M20.054 15.987H3.946"/>',
   "Можно с питомцами": '<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>',
-  "Необычный интерьер": '<path d="M10.293 2.293a1 1 0 0 1 1.414 0l2.5 2.5 5.994 1.227a1 1 0 0 1 .506 1.687l-7 7a1 1 0 0 1-1.687-.506l-1.227-5.994-2.5-2.5a1 1 0 0 1 0-1.414z"/><path d="m14.207 4.793-3.414 3.414"/><path d="M3 20a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m9.086 6.5-4.793 4.793a1 1 0 0 0-.18 1.17L7 18"/>'
+  "Необычный интерьер": '<path d="M10.293 2.293a1 1 0 0 1 1.414 0l2.5 2.5 5.994 1.227a1 1 0 0 1 .506 1.687l-7 7a1 1 0 0 1-1.687-.506l-1.227-5.994-2.5-2.5a1 1 0 0 1 0-1.414z"/><path d="m14.207 4.793-3.414 3.414"/><path d="M3 20a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m9.086 6.5-4.793 4.793a1 1 0 0 0-.18 1.17L7 18"/>',
+  "Цветочный магазин": '<path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1"/><circle cx="12" cy="8" r="2"/><path d="M12 10v12"/><path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z"/><path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z"/>'
 };
+const COFFEE_ICON = '<path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>';
+const UI = {
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.34-4.34"/>',
+  sliders: '<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>',
+  list: '<path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>',
+  pin: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  left: '<path d="m15 18-6-6 6-6"/>',
+  right: '<path d="m9 18 6-6-6-6"/>',
+  copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+  feet: '<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/>',
+  heart: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
+  phone: '<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'
+};
+function svgIcon(inner, size) {
+  const s = size || 18;
+  return '<svg class="ui-icon" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+}
+function brandIcon(name) {
+  if (name === "VK") return '<svg class="ui-icon brand-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5h3.2c.3 5 2.4 7.2 4 7.6V5h3v4.4c1.6-.2 3.3-2.3 3.9-4.4h3c-.5 2.6-2.4 4.7-3.7 5.6 1.3.7 3.5 2.6 4.3 5.9h-3.3c-.7-2.2-2.3-3.9-4.2-4.1v4.1h-.4C6.1 16.5 3.2 12.1 3 5Z"/></svg>';
+  if (name === "Telegram") return '<svg class="ui-icon brand-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 3 2 10.8c-1.3.5-1.3 1.2-.2 1.5l5.1 1.6 2 6.1c.2.6.1.8.8.8.5 0 .7-.2 1-.5l2.5-2.4 5.2 3.8c1 .5 1.7.3 1.9-.9L23.5 5c.3-1.5-.6-2.2-1.5-2ZM8 13.5l11.7-7.4c.6-.4 1.2-.2.7.3l-9.6 8.7-.4 4.3Z"/></svg>';
+  if (name === "Instagram") return '<svg class="ui-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>';
+  return '<svg class="ui-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.7 7.4L3 20.5l1.4-4.7a8.5 8.5 0 1 1 16.1-4.1Z"/><path d="M8.2 7.3c-.5 0-1.1.8-1.1 1.8 0 2.5 3.7 6.1 6.6 6.6 1.2.2 2.5-.8 2.5-1.6 0-.3-2.5-1.5-2.7-1.3l-.9 1c-1.4-.5-2.8-1.7-3.4-3l.8-1c.2-.3-.9-2.5-1.2-2.5Z" fill="currentColor" stroke="none"/></svg>';
+}
+function serviceOf(url) {
+  try {
+    const host = new URL(url).hostname.toLowerCase().replace(/^www\./, "");
+    const hit = h => host === h || host.endsWith("." + h);
+    if (hit("vk.com") || hit("vk.ru")) return "VK";
+    if (hit("t.me") || hit("telegram.me")) return "Telegram";
+    if (hit("wa.me") || hit("whatsapp.com")) return "WhatsApp";
+    if (hit("instagram.com")) return "Instagram";
+  } catch {}
+  return "";
+}
+const SERVICE_LABEL = { VK: "ВКонтакте", Telegram: "Telegram", WhatsApp: "WhatsApp", Instagram: "Instagram" };
+function contactLinks(c, mapLink) {
+  const items = [];
+  const seen = new Set();
+  const addSocial = url => {
+    if (!url || seen.has(url)) return;
+    const service = serviceOf(url);
+    if (!service) return;
+    seen.add(url);
+    items.push('<a class="detail-link" href="' + esc(url) + '" target="_blank" rel="noopener">' + brandIcon(service) + esc(SERVICE_LABEL[service]) + "</a>");
+  };
+  addSocial(c.telegram);
+  addSocial(c.vk);
+  addSocial(c.instagram);
+  addSocial(c.whatsapp);
+  addSocial(c.website);
+  if (c.website && !serviceOf(c.website)) items.push('<a class="detail-link" href="' + esc(c.website) + '" target="_blank" rel="noopener">' + svgIcon(UI.globe, 16) + "Сайт</a>");
+  if (c.phone && String(c.phone).trim()) {
+    const tel = String(c.phone).trim();
+    items.push('<a class="detail-link" href="tel:' + esc(tel.replace(/[^\d+]/g, "")) + '">' + svgIcon(UI.phone, 15) + esc(tel) + "</a>");
+  }
+  if (mapLink) items.push('<a class="detail-link" href="' + esc(mapLink) + '" target="_blank" rel="noopener">' + svgIcon(UI.pin, 16) + "Яндекс Карты</a>");
+  return items.join("");
+}
 function featureIcon(name) {
   const n = featureName(name);
-  if (n === "Есть столики на улице") return '<img class="feature-icon" src="' + esc(outdoorIcon) + '" alt="" width="18" height="18">';
-  const path = FEATURE_ICONS[n] || '<circle cx="12" cy="12" r="8"/>';
-  return '<svg class="feature-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+  if (n === "Есть столики на улице") return '<img class="feature-icon" src="' + esc(outdoorIcon) + '" alt="" width="19" height="19">';
+  const path = FEATURE_ICONS[n] || COFFEE_ICON;
+  return '<svg class="feature-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + "</svg>";
 }
 function labelFeature(t) { return t === "Качественное зерно" ? "Спешелти-кофе" : t; }
 function route() {
@@ -137,14 +200,14 @@ function cafeDetails(c, list) {
   const photos = (Array.isArray(c.photos) ? c.photos : []).map(p => typeof p === "string" ? p : p?.url || p?.src).filter(Boolean);
   const tags = tagsOf(c);
   const mapLink = c.mapUrl || (Number.isFinite(c.lat) && Number.isFinite(c.lon) ? "https://yandex.ru/maps/?pt=" + c.lon + "," + c.lat + "&z=17&l=map" : "");
-  const route = Number.isFinite(c.lat) && Number.isFinite(c.lon) ? "https://yandex.ru/maps/?rtext=~" + c.lat + "," + c.lon + "&rtt=pedestrian" : mapLink;
+  const route = Number.isFinite(c.lat) && Number.isFinite(c.lon) ? "https://yandex.ru/maps/?rtext=~" + c.lat + "," + c.lon + "&rtt=pd" : "";
   const siblings = c.branchGroup ? list.filter(x => x.branchGroup === c.branchGroup && x.id !== c.id) : [];
   const n = siblings.length;
   const word = n === 1 ? "кофейня" : (n > 1 && n < 5 ? "кофейни" : "кофеен");
   const gallery = photos.length ? (
     '<div class="carousel">' +
       '<img class="car-main" src="' + esc(asset(photos[0])) + '" alt="' + esc(c.name || "") + '">' +
-      (photos.length > 1 ? '<button type="button" class="car-nav car-prev" aria-label="Предыдущее фото">‹</button><button type="button" class="car-nav car-next" aria-label="Следующее фото">›</button><span class="car-count">1 / ' + photos.length + '</span>' : '') +
+      (photos.length > 1 ? '<button type="button" class="car-nav car-prev" aria-label="Предыдущее фото">' + svgIcon(UI.left, 18) + '</button><button type="button" class="car-nav car-next" aria-label="Следующее фото">' + svgIcon(UI.right, 18) + '</button><span class="car-count">1 / ' + photos.length + '</span>' : '') +
     '</div>' +
     (photos.length > 1 ? '<div class="thumbs">' + photos.map((p, i) => '<button type="button" class="thumb' + (i === 0 ? ' on' : '') + '" data-slide="' + i + '"><img src="' + esc(asset(p)) + '" alt=""></button>').join('') + '</div>' : '')
   ) : '';
@@ -152,25 +215,21 @@ function cafeDetails(c, list) {
     '<button type="button" class="branches-toggle" aria-expanded="false">' +
       '<span class="branches-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>' +
       '<span class="branches-copy"><strong>Все филиалы</strong><span>Ещё ' + n + ' ' + word + ' в городе</span></span>' +
-      '<span class="branches-arrow" aria-hidden="true">→</span>' +
+      '<span class="branches-arrow" aria-hidden="true">' + svgIcon(UI.arrow, 16) + '</span>' +
     '</button>' +
     '<div class="branches-list" hidden>' + siblings.map(s => '<button type="button" class="branch-item" data-cafe-id="' + esc(s.id) + '"><strong>' + esc(s.name) + '</strong><span>' + esc(s.address || "") + '</span></button>').join('') + '</div>'
   ) : '';
   return '<div class="cafe-detail-content"><div class="detail-heading"><div><h2>' + esc(c.name || "Кофейня") + '</h2></div>' +
-    '<button class="detail-close" type="button" aria-label="Закрыть">×</button></div>' +
+    '<button class="detail-close" type="button" aria-label="Закрыть">' + svgIcon(UI.x, 22) + '</button></div>' +
     (c.address ? '<p class="detail-address">' + esc(c.address) + '</p>' : '') +
-    (Number.isFinite(c.lat) && Number.isFinite(c.lon) ? '<button type="button" class="copy-coords" data-coords="' + esc(c.lat + ", " + c.lon) + '">Скопировать координаты</button>' : '') +
-    (route ? '<a class="detail-route" href="' + esc(route) + '" target="_blank" rel="noopener">Построить маршрут</a>' : '') +
+    (Number.isFinite(c.lat) && Number.isFinite(c.lon) ? '<button type="button" class="copy-coords" data-coords="' + esc(c.lat + ", " + c.lon) + '">' + svgIcon(UI.copy, 14) + 'Скопировать координаты</button>' : '') +
+    (route ? '<a class="detail-route" href="' + esc(route) + '" target="_blank" rel="noopener">' + svgIcon(UI.feet, 17) + 'Построить маршрут</a>' : '') +
     gallery +
     (c.description ? '<p class="detail-description">' + esc(c.description) + '</p>' : '') +
     branches +
     (tags.length ? '<div class="detail-features">' + tags.map(t => '<span class="tag">' + featureIcon(t) + esc(labelFeature(t)) + '</span>').join('') + '</div>' : '') +
-    (c.hours ? '<div class="detail-field"><span>Часы работы</span><p>' + esc(c.hours) + '</p></div>' : '') +
-    '<div class="detail-contacts">' +
-      (c.telegram ? '<a class="detail-link" href="' + esc(c.telegram) + '" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>Telegram</a>' : '') +
-      (c.vk ? '<a class="detail-link" href="' + esc(c.vk) + '" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 7.5h2.2c.1 3.4 1.6 5.1 2.8 5.6V7.5H11v3.2c1.2-.1 2.4-1.7 2.8-3.2H16c-.4 2.1-2 3.7-3.1 4.3 1.1.5 2.9 1.9 3.6 4.2h-2.2c-.5-1.6-1.8-2.8-3.3-3v3H9.1v-3c-1.6.2-3.1 1.5-3.6 3H3.4c.8-2.5 2.7-4 3.6-4.5C6 10.8 4.3 9.2 4 7.5Z"/></svg>ВКонтакте</a>' : '') +
-      (c.website ? '<a class="detail-link" href="' + esc(c.website) + '" target="_blank" rel="noopener">Сайт</a>' : '') +
-      (mapLink ? '<a class="detail-link" href="' + esc(mapLink) + '" target="_blank" rel="noopener">Яндекс Карты</a>' : '') +
+    (c.hours ? '<div class="detail-field"><span>' + svgIcon(UI.clock, 14) + 'Часы работы</span><p>' + esc(c.hours) + '</p></div>' : '') +
+    '<div class="detail-contacts">' + contactLinks(c, mapLink) +
     '</div></div>';
 }
 const YANDEX_MAPS_KEY = "3cda0ee1-5c11-410f-bce8-f35a2441b304";
@@ -354,7 +413,7 @@ async function render() {
         '<section class="home-support" id="support"><div><h2>Город раскрывается за чашкой кофе.</h2>' +
         '<p>У каждой кофейни свой характер. «Придём» помогает открывать новые места и находить те, в которые хочется возвращаться.</p></div>' +
         '<div class="support-card"><p>Поддержи «Придём», чтобы на карте появлялось больше кофеен, новых городов и авторских маршрутов.</p>' +
-        '<a class="support-btn" href="https://t.tb.ru/pm_short/8mNPPGO7CQ7" target="_blank" rel="noopener">Поддержать проект ♡</a></div></section>';
+        '<a class="support-btn" href="https://t.tb.ru/pm_short/8mNPPGO7CQ7" target="_blank" rel="noopener">Поддержать проект' + svgIcon(UI.heart, 16) + '</a></div></section>';
       return;
     }
     const data = await fetch(new URL("data/" + encodeURIComponent(slug) + ".json", ROOT)).then(r => { if (!r.ok) throw Error(); return r.json(); });
@@ -376,15 +435,15 @@ async function render() {
       '</section>' +
       '<div class="toolbar-row">' +
         '<div class="search-box">' +
-          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + UI.search + '</svg>' +
           '<input id="search" type="search" placeholder="Название или адрес" aria-label="Поиск">' +
         '</div>' +
         '<span class="stats-muted" id="result-count">' + list.length + ' кофеен' + (placesCount ? ' · ' + placesCount + ' места' : '') + '</span>' +
         '<div class="view-toggle">' +
-          '<button type="button" id="view-map" class="on">На карте</button>' +
-          '<button type="button" id="view-list">Списком</button>' +
+          '<button type="button" id="view-map" class="on">' + svgIcon(UI.pin, 17) + 'На карте</button>' +
+          '<button type="button" id="view-list">' + svgIcon(UI.list, 17) + 'Списком</button>' +
         '</div>' +
-        '<button type="button" class="features-toggle" id="features-toggle">Особенности</button>' +
+        '<button type="button" class="features-toggle" id="features-toggle">' + svgIcon(UI.sliders, 18) + 'Особенности</button>' +
       '</div>' +
       '<div class="feature-row" id="feature-row">' +
         allTags.map(t => '<button type="button" data-tag="' + esc(t) + '" aria-pressed="false">' + featureIcon(t) + '<span>' + esc(labelFeature(t)) + '</span></button>').join('') +
