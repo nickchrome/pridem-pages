@@ -30,7 +30,7 @@ const cityDefaultCenters = {
   "5gorsk": [43.0594, 44.0486]
 };
 const cityDefaultZooms = {
-  cheboksary: 13,
+  cheboksary: 12,
   novoross: 13,
   krasnodar: 13,
   voronezh: 13,
@@ -1009,16 +1009,44 @@ function haversineKm(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
+function extractWalkPathCoords(entry, stops) {
+  if (entry.path && Array.isArray(entry.path.line) && entry.path.line.length > 1) return entry.path.line;
+  if (Array.isArray(entry.path) && entry.path.length > 1) return entry.path;
+  return stops.map(s => s.coordinates).filter(c => Array.isArray(c) && c.length === 2);
+}
+
+function computeWalkBounds(coords) {
+  let minLon = Infinity, minLat = Infinity, maxLon = -Infinity, maxLat = -Infinity;
+  coords.forEach(c => {
+    if (!Array.isArray(c) || c.length < 2) return;
+    const lon = Number(c[0]), lat = Number(c[1]);
+    if (!Number.isFinite(lon) || !Number.isFinite(lat)) return;
+    if (lon < minLon) minLon = lon;
+    if (lon > maxLon) maxLon = lon;
+    if (lat < minLat) minLat = lat;
+    if (lat > maxLat) maxLat = lat;
+  });
+  if (!Number.isFinite(minLon)) return null;
+  const dLon = Math.max(0.002, (maxLon - minLon) * 0.16);
+  const dLat = Math.max(0.0016, (maxLat - minLat) * 0.22);
+  return [[minLon - dLon, minLat - dLat], [maxLon + dLon, maxLat + dLat]];
+}
+
 function walkDistanceLabel(entry) {
   const walk = entry.walk || entry;
   if (typeof walk.distance === "string" && walk.distance.trim()) return walk.distance.trim();
   if (typeof walk.distanceKm === "number" && walk.distanceKm > 0) return walk.distanceKm.toFixed(1).replace(".", ",") + " км пешком";
   if (typeof entry.distance === "string" && entry.distance.trim()) return entry.distance.trim();
+  if (entry.path && Array.isArray(entry.path.legs) && entry.path.legs.length) {
+    const meters = entry.path.legs.reduce((sum, leg) => sum + (Number(leg?.meters) || 0), 0);
+    if (meters > 0) return (meters / 1000).toFixed(1).replace(".", ",") + " км пешком";
+  }
   const stopCoords = (walk.stops || entry.stops || []).map(s => s.coordinates).filter(c => Array.isArray(c) && c.length === 2);
-  const pathPts = Array.isArray(entry.path) && entry.path.length > stopCoords.length ? entry.path : stopCoords;
-  if (pathPts.length < 2) return "";
+  const pathPts = extractWalkPathCoords(entry, walk.stops || entry.stops || []);
+  const pts = pathPts.length > stopCoords.length ? pathPts : stopCoords;
+  if (pts.length < 2) return "";
   let total = 0;
-  for (let i = 1; i < pathPts.length; i++) total += haversineKm(pathPts[i - 1], pathPts[i]);
+  for (let i = 1; i < pts.length; i++) total += haversineKm(pts[i - 1], pts[i]);
   if (!Number.isFinite(total) || total <= 0) return "";
   return total.toFixed(1).replace(".", ",") + " км пешком";
 }
@@ -1026,19 +1054,21 @@ function walkDistanceLabel(entry) {
 function initWalkMap(el, entry, accent) {
   const walk = entry.walk || entry;
   const stops = walk.stops || entry.stops || [];
-  const pathCoords = Array.isArray(entry.path) && entry.path.length > 1
-    ? entry.path
-    : stops.map(s => s.coordinates).filter(c => Array.isArray(c) && c.length === 2);
+  const pathCoords = extractWalkPathCoords(entry, stops);
   const stopPts = stops
     .filter(s => Array.isArray(s.coordinates) && s.coordinates.length === 2)
     .map((s, idx) => ({ idx: idx + 1, name: s.name || (s.type === "cafe" ? "Кофейня" : "Точка " + (idx + 1)), lon: s.coordinates[0], lat: s.coordinates[1], isCafe: s.type === "cafe" }));
   if (!pathCoords.length && !stopPts.length) { el.remove(); return; }
 
+  const allCoords = [...pathCoords, ...stopPts.map(pt => [pt.lon, pt.lat])];
+  const bounds = computeWalkBounds(allCoords);
+
   loadYmapsV3()
     .then(ymaps3 => {
       const { YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapMarker, YMapFeature } = ymaps3;
       const center = stopPts.length ? [stopPts[0].lon, stopPts[0].lat] : pathCoords[0];
-      const map = new YMap(el, { location: { center, zoom: 13.5 }, behaviors: ["drag", "pinchZoom", "dblClick"] });
+      const location = bounds ? { bounds } : { center, zoom: 13.5 };
+      const map = new YMap(el, { location, behaviors: ["drag", "pinchZoom", "dblClick"] });
       map.addChild(new YMapDefaultSchemeLayer({}));
       map.addChild(new YMapDefaultFeaturesLayer({}));
       if (pathCoords.length > 1) {
@@ -1376,18 +1406,24 @@ async function render() {
     const visibleVenuesCount = places.reduce((acc, p) => acc + (p.venues || []).filter(v => v && v.visible !== false).length, 0);
     const params = new URLSearchParams(location.search);
     let currentView = params.get("view") === "list" ? "list" : "map";
+    let placesVisible = true;
 
     const resultsLabel = (count, view = currentView) => {
       const cafePart = count + " " + pluralRu(count, "кофейня", "кофейни", "кофеен");
-      const placePart = view === "map" && visibleVenuesCount
+      const placePart = view === "map" && placesVisible && visibleVenuesCount
         ? '<span class="results-places"> · ' + visibleVenuesCount + " " + pluralRu(visibleVenuesCount, "место", "места", "мест") + "</span>"
         : "";
       return cafePart + placePart;
     };
 
-    const tagButtonsHtml = allTags
-      .map(t => '<button type="button" data-tag="' + esc(t) + '" aria-pressed="false">' + featureIcon(t) + "<span>" + esc(labelFeature(t)) + "</span></button>")
-      .join("");
+    const tagButtonHtml = t =>
+      '<button type="button" data-tag="' + esc(t) + '" aria-pressed="false">' + featureIcon(t) + "<span>" + esc(labelFeature(t)) + "</span></button>";
+    const tagButtonsHtml = allTags.map(tagButtonHtml).join("");
+    const splitAt = Math.ceil(allTags.length / 2);
+    const desktopTagGroupsHtml = allTags.length > 4
+      ? '<div class="feature-group">' + allTags.slice(0, splitAt).map(tagButtonHtml).join("") + "</div>" +
+        '<div class="feature-group">' + allTags.slice(splitAt).map(tagButtonHtml).join("") + "</div>"
+      : '<div class="feature-group">' + tagButtonsHtml + "</div>";
 
     appRoot.innerHTML =
       '<div data-visual-scope="' + esc(slug) + '" style="display:contents">' +
@@ -1432,8 +1468,8 @@ async function render() {
                 "</div>" +
               "</div>" +
               '<div class="discovery-features">' +
-                '<div class="feature-row" role="group" aria-label="Особенности кофеен">' +
-                  '<div class="feature-group" id="desktop-tags">' + tagButtonsHtml + "</div>" +
+                '<div class="feature-row" id="desktop-tags" role="group" aria-label="Особенности кофеен">' +
+                  desktopTagGroupsHtml +
                 "</div>" +
               "</div>" +
             "</div>" +
@@ -1456,7 +1492,7 @@ async function render() {
         '<dialog id="cafe-dialog" class="cafe-dialog" aria-label="Карточка кофейни"></dialog>' +
         '<dialog id="photo-lightbox" class="photo-lightbox" aria-label="Просмотр фото">' +
           '<button type="button" class="lightbox-close" aria-label="Закрыть фото">' + svgIcon(UI.x, 22, 2) + "</button>" +
-          '<img id="lightbox-img" src="" alt=""/>' +
+          '<img id="lightbox-img" alt=""/>' +
         "</dialog>" +
       "</div>";
 
@@ -1517,14 +1553,7 @@ async function render() {
       if (url.searchParams.has("coffee") || url.searchParams.has("cafe")) {
         url.searchParams.delete("coffee");
         url.searchParams.delete("cafe");
-        // Closing a card should clean the current history entry, not create a
-        // new one that lets Back reopen the same card immediately.
-        const previousState = history.state && typeof history.state === "object" ? history.state : {};
-        history.replaceState(
-          { ...previousState, view: currentView, coffee: null },
-          "",
-          url.pathname + url.search + url.hash
-        );
+        history.pushState({ view: currentView, coffee: null }, "", url.pathname + url.search + url.hash);
       }
     });
 
@@ -1637,7 +1666,9 @@ async function render() {
     placeToggle?.addEventListener("click", () => {
       const next = placeToggle.getAttribute("aria-pressed") !== "true";
       placeToggle.setAttribute("aria-pressed", String(next));
+      placesVisible = next;
       mapCtrl.togglePlaces(next);
+      resultCount.innerHTML = resultsLabel(lastFilteredCount, currentView);
     });
 
     grid.addEventListener("click", e => {
@@ -1701,6 +1732,7 @@ async function render() {
     lightbox?.addEventListener("click", e => {
       if (e.target === lightbox || e.target.closest(".lightbox-close")) lightbox.close();
     });
+    lightbox?.addEventListener("close", () => lightboxImg?.removeAttribute("src"));
 
     dialog.addEventListener("keydown", e => {
       if (e.key === "ArrowLeft") showSlide(slide - 1);

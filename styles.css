@@ -34,11 +34,19 @@
 
 .city-directory, [data-visual-scope] { min-height: 100vh; }
 
-/* 2. Desktop filter chips: 2 compact single-line rows */
+/* 2. Desktop filter chips: 2 balanced single-line rows (4 + 4) */
+.discovery-features .feature-row {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+}
 .discovery-features .feature-row .feature-group {
+  display: flex !important;
   flex-wrap: wrap !important;
-  width: 100% !important;
-  gap: 8px 6px !important;
+  width: auto !important;
+  max-width: 100% !important;
+  gap: 6px !important;
 }
 .discovery-features .feature-row button {
   white-space: nowrap !important;
@@ -124,13 +132,14 @@
   margin-top: 2px;
   padding: 2px 6px;
   border-radius: 999px;
-  background: var(--map-city-accent, var(--accent));
-  color: #fff;
-  font: 700 9px/1 var(--font-interface);
-  letter-spacing: .04em;
+  background: #fff7e8;
+  color: #98372d;
+  border: 1px solid #98372d;
+  font: 650 9.5px/1.1 var(--font-interface);
+  letter-spacing: .055em;
   text-transform: uppercase;
   white-space: nowrap;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+  box-shadow: 0 1px 4px rgba(33, 28, 24, .14);
   pointer-events: none;
 }
 
