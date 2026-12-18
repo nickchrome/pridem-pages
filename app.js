@@ -22,6 +22,20 @@ const cityColors = {
   voronezh: "#426348",
   "5gorsk": "#826BA0"
 };
+const cityDefaultCenters = {
+  cheboksary: [47.2519, 56.1322],
+  novoross: [37.7686, 44.7239],
+  krasnodar: [38.9753, 45.0355],
+  voronezh: [39.2003, 51.6608],
+  "5gorsk": [43.0594, 44.0486]
+};
+const cityDefaultZooms = {
+  cheboksary: 13,
+  novoross: 13,
+  krasnodar: 13,
+  voronezh: 13,
+  "5gorsk": 13
+};
 const cityOrder = ["cheboksary", "novoross", "krasnodar", "voronezh", "5gorsk"];
 
 const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -54,6 +68,45 @@ function pluralRu(n, one, few, many) {
   if (mod10 > 1 && mod10 < 5) return few;
   if (mod10 === 1) return one;
   return many;
+}
+
+function formatRuDate(iso) {
+  if (!iso) return "";
+  try {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }).replace(/\s*г\.$/, "");
+  } catch {
+    return iso;
+  }
+}
+
+// Group identical consecutive working hours days ("Понедельник — пятница", "Суббота — воскресенье", "Ежедневно")
+function formatGroupedHours(raw) {
+  if (!raw) return "";
+  const lines = String(raw).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (lines.length < 2) return raw;
+  const parsed = lines.map(line => {
+    const m = line.match(/^([А-Яа-яЁёA-Za-z-]+)\s*[—–:\-]\s*(.+)$/);
+    return m ? { day: m[1].trim(), time: m[2].trim() } : null;
+  });
+  if (parsed.some(p => !p)) return raw;
+  const groups = [];
+  for (const item of parsed) {
+    const last = groups[groups.length - 1];
+    if (last && last.time === item.time) {
+      last.end = item.day;
+      last.count++;
+    } else {
+      groups.push({ start: item.day, end: item.day, time: item.time, count: 1 });
+    }
+  }
+  if (groups.length === 1 && groups[0].count >= 7) {
+    return "Ежедневно — " + groups[0].time;
+  }
+  return groups
+    .map(g => (g.count === 1 ? g.start : g.start + " — " + g.end.toLocaleLowerCase("ru")) + " — " + g.time)
+    .join("\n");
 }
 
 const cafes = d => (d?.catalog?.shops || []).filter(c => c && !c.hidden && !c.demo);
@@ -121,15 +174,19 @@ const UI = {
   arrowLeft: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   layers: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
   coffee: COFFEE_ICON,
+  // Distinct coffee bean icon for ОБЖАРЩИК
+  bean: '<ellipse cx="12" cy="12" rx="6.5" ry="9" transform="rotate(-25 12 12)"/><path d="M8.8 5.2c1.2 2.4 1.6 4.6 3.2 6.8 1.6 2.2 2 4.4 3.2 6.8"/>',
+  // Distinct pour-over / funnel icon for ПРИГОТОВЛЕНИЕ
+  funnel: '<path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/>',
   book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>',
-  play: '<polygon points="6 3 20 12 6 21 6 3"/>'
+  play: '<polygon points="6 3 20 12 6 21 6 3"/>',
+  maximize: '<path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/>'
 };
 
 function svgIcon(inner, size = 18, strokeWidth = 1.8) {
   return '<svg class="ui-icon" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + strokeWidth + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
 }
 
-// Exact original SVG icons from app/SocialLinks.tsx and app/HomeContacts.tsx
 function brandIcon(name) {
   if (name === "VK") {
     return '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 5h3.2c.3 5 2.4 7.2 4 7.6V5h3v4.4c1.6-.2 3.3-2.3 3.9-4.4h3c-.5 2.6-2.4 4.7-3.7 5.6 1.3.7 3.5 2.6 4.3 5.9h-3.3c-.7-2.2-2.3-3.9-4.2-4.1v4.1h-.4C6.1 16.5 3.2 12.1 3 5Z"/></svg>';
@@ -143,7 +200,6 @@ function brandIcon(name) {
   if (name === "Email") {
     return '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M4.5 4.5h15A2.5 2.5 0 0 1 22 7v10a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 17V7a2.5 2.5 0 0 1 2.5-2.5ZM4 7.5l8 6 8-6-1.2-1.6L12 11 5.2 5.9 4 7.5Z"/></svg>';
   }
-  // WhatsApp
   return '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.7 7.4L3 20.5l1.4-4.7a8.5 8.5 0 1 1 16.1-4.1Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.2 7.3c-.5 0-1.1.8-1.1 1.8 0 2.5 3.7 6.1 6.6 6.6 1.2.2 2.5-.8 2.5-1.6 0-.3-2.5-1.5-2.7-1.3l-.9 1c-1.4-.5-2.8-1.7-3.4-3l.8-1c.2-.3-.9-2.5-1.2-2.5Z"/></svg>';
 }
 
@@ -170,7 +226,7 @@ function serviceOf(url) {
   return "";
 }
 
-function socialButtonsHtml(c) {
+function contactLinksHtml(c, mapLink) {
   const raw = [];
   if (c.telegram) raw.push(c.telegram);
   if (Array.isArray(c.socials)) raw.push(...c.socials);
@@ -188,40 +244,29 @@ function socialButtonsHtml(c) {
     const svc = serviceOf(url);
     if (svc && !byService.has(svc)) byService.set(svc, url);
   }
-  const order = ["VK", "Telegram", "WhatsApp", "Instagram"];
+
   const btns = [];
-  for (const svc of order) {
+  for (const svc of ["VK", "Telegram", "WhatsApp", "Instagram"]) {
     const url = byService.get(svc);
     if (url) {
       btns.push(
-        '<a class="social-button" href="' + esc(url) + '" aria-label="' + svc + '" title="' + svc + '" target="_blank" rel="noopener noreferrer">' +
-          brandIcon(svc) +
+        '<a class="detail-social-btn" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
+          brandIcon(svc) + "<span>" + svc + "</span>" +
         "</a>"
       );
     }
   }
-  if (!btns.length) return "";
-  return '<div class="social-links" role="group" aria-label="Социальные сети">' + btns.join("") + "</div>";
-}
-
-function contactLinksHtml(c, mapLink) {
-  const parts = [];
-  const socials = socialButtonsHtml(c);
-  if (socials) parts.push(socials);
-
-  const extra = [];
   if (c.website && !serviceOf(c.website)) {
-    extra.push('<a class="detail-link" href="' + esc(c.website) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.globe, 16) + "Сайт</a>");
+    btns.push('<a class="detail-link" href="' + esc(c.website) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.globe, 16) + "Сайт</a>");
   }
   if (c.phone && String(c.phone).trim()) {
     const tel = String(c.phone).trim();
-    extra.push('<a class="detail-link" href="tel:' + esc(tel.replace(/[^\d+]/g, "")) + '">' + svgIcon(UI.phone, 15) + esc(tel) + "</a>");
+    btns.push('<a class="detail-link" href="tel:' + esc(tel.replace(/[^\d+]/g, "")) + '">' + svgIcon(UI.phone, 15) + esc(tel) + "</a>");
   }
   if (mapLink) {
-    extra.push('<a class="detail-link" href="' + esc(mapLink) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.pin, 16) + "Яндекс Карты</a>");
+    btns.push('<a class="detail-link" href="' + esc(mapLink) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.pin, 16) + "Яндекс Карты</a>");
   }
-  if (extra.length) parts.push(extra.join(""));
-  return parts.join("");
+  return btns.join("");
 }
 
 function route() {
@@ -262,7 +307,7 @@ function bindNavEvents() {
     const open = !menu.classList.contains("navigation-open");
     menu.classList.toggle("navigation-open", open);
     btn.classList.toggle("is-open", open);
-    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    btn.setAttribute("aria-expanded", String(open));
     btn.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
   });
   menu.addEventListener("click", e => {
@@ -283,7 +328,7 @@ function cityHeaderHtml(slug, cityName, opts = {}) {
   return (
     "<header" + headerClass + ">" +
       '<a href="' + esc(brandHref) + '" class="brand brand-logo" aria-label="Придём — ' + esc(cityName) + ', на главную">' +
-        '<img src="' + esc(logoUrl) + '" alt="Придём ' + esc(cityName) + '" width="720" height="360"/>' +
+        '<img src="' + esc(logoUrl) + '" alt="Придём ' + esc(cityName) + '" width="720" height="360" fetchpriority="high"/>' +
       "</a>" +
       '<div class="guide-navigation">' +
         '<button type="button" class="navigation-toggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="guide-navigation">' +
@@ -466,22 +511,25 @@ function cafeDetailsHtml(c, list, slug) {
   const siblings = c.branchGroup ? list.filter(x => x.branchGroup === c.branchGroup && x.id !== c.id) : [];
   const n = siblings.length;
   const word = pluralRu(n, "кофейня", "кофейни", "кофеен");
-  const shareUrl = new URL(slug + "/?cafe=" + encodeURIComponent(c.id || ""), ROOT).href;
+  const shareUrl = new URL(slug + "/?coffee=" + encodeURIComponent(c.id || ""), ROOT).href;
 
   const gallery = photos.length
-    ? '<div class="carousel">' +
-        '<img class="car-main" src="' + esc(asset(photos[0])) + '" alt="' + esc(c.name || "") + '">' +
+    ? '<div class="cafe-detail-media">' +
+        '<div class="carousel">' +
+          '<img class="car-main" src="' + esc(asset(photos[0])) + '" alt="' + esc(c.name || "") + '">' +
+          '<button type="button" class="car-fullscreen" aria-label="Открыть фото во весь экран">' + svgIcon(UI.maximize, 17, 2) + "</button>" +
+          (photos.length > 1
+            ? '<button type="button" class="car-nav car-prev" aria-label="Предыдущее фото">' + svgIcon(UI.left, 18) + "</button>" +
+              '<button type="button" class="car-nav car-next" aria-label="Следующее фото">' + svgIcon(UI.right, 18) + "</button>" +
+              '<span class="car-count">1 / ' + photos.length + "</span>"
+            : "") +
+        "</div>" +
         (photos.length > 1
-          ? '<button type="button" class="car-nav car-prev" aria-label="Предыдущее фото">' + svgIcon(UI.left, 18) + "</button>" +
-            '<button type="button" class="car-nav car-next" aria-label="Следующее фото">' + svgIcon(UI.right, 18) + "</button>" +
-            '<span class="car-count">1 / ' + photos.length + "</span>"
+          ? '<div class="thumbs">' +
+              photos.map((p, i) => '<button type="button" class="thumb' + (i === 0 ? " on" : "") + '" data-slide="' + i + '"><img src="' + esc(asset(p)) + '" alt=""></button>').join("") +
+            "</div>"
           : "") +
-      "</div>" +
-      (photos.length > 1
-        ? '<div class="thumbs">' +
-            photos.map((p, i) => '<button type="button" class="thumb' + (i === 0 ? " on" : "") + '" data-slide="' + i + '"><img src="' + esc(asset(p)) + '" alt=""></button>').join("") +
-          "</div>"
-        : "")
+      "</div>"
     : "";
 
   const branches = n
@@ -497,20 +545,22 @@ function cafeDetailsHtml(c, list, slug) {
 
   const extraFields = [];
   if (c.hours) {
-    extraFields.push('<div class="detail-field"><span>' + svgIcon(UI.clock, 14) + "Часы работы</span><p>" + esc(c.hours) + "</p></div>");
+    extraFields.push('<div class="detail-field"><span>' + svgIcon(UI.clock, 14) + "Часы работы</span><p>" + esc(formatGroupedHours(c.hours)) + "</p></div>");
   }
   if (c.roaster) {
-    extraFields.push('<div class="detail-field"><span>' + svgIcon(UI.coffee, 14) + "Зерно и обжарщик</span><p>" + esc(c.roaster) + "</p></div>");
+    extraFields.push('<div class="detail-field"><span>' + svgIcon(UI.bean, 14) + "Обжарщик</span><p>" + esc(c.roaster) + "</p></div>");
   }
   if (c.methods) {
-    extraFields.push('<div class="detail-field"><span>' + svgIcon(UI.coffee, 14) + "Способы заваривания</span><p>" + esc(c.methods) + "</p></div>");
+    extraFields.push('<div class="detail-field"><span>' + svgIcon(UI.funnel, 14) + "Приготовление</span><p>" + esc(c.methods) + "</p></div>");
   }
   if (c.menuText || c.menu) {
     const menuUrl = c.menu && /^https?:\/\//i.test(c.menu) ? c.menu : "";
     extraFields.push(
       '<div class="detail-field"><span>' + svgIcon(UI.book, 14) + "Меню</span>" +
       (c.menuText ? "<p>" + esc(c.menuText) + "</p>" : "") +
-      (menuUrl ? '<p style="margin-top:6px"><a class="detail-link" href="' + esc(menuUrl) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.arrowUpRight, 15) + "Открыть меню</a></p>" : (!c.menuText && c.menu ? "<p>" + esc(c.menu) + "</p>" : "")) +
+      (menuUrl
+        ? '<p style="margin-top:6px"><a class="detail-link" href="' + esc(menuUrl) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.arrowUpRight, 15) + "Открыть меню</a></p>"
+        : (!c.menuText && c.menu ? "<p>" + esc(c.menu) + "</p>" : "")) +
       "</div>"
     );
   }
@@ -519,49 +569,76 @@ function cafeDetailsHtml(c, list, slug) {
       .map((v, idx) => {
         const u = typeof v === "string" ? v : v?.url || v?.src;
         if (!u) return "";
-        const label = (typeof v === "object" && v?.title) ? v.title : "Видеообзор " + (idx + 1);
+        const label = (typeof v === "object" && v?.title) ? v.title : (c.videoReviews.length === 1 ? "Видеообзор" : "Видеообзор " + (idx + 1));
         return '<a class="detail-link" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.play, 14) + esc(label) + "</a>";
       })
       .filter(Boolean);
     if (links.length) {
-      extraFields.push('<div class="detail-field"><span>' + svgIcon(UI.play, 14) + 'Видеообзоры</span><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">' + links.join("") + "</div></div>");
+      extraFields.push('<div class="detail-field"><span>' + svgIcon(UI.play, 14) + 'Видеообзор</span><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">' + links.join("") + "</div></div>");
     }
   }
 
   return (
     '<div class="cafe-detail-content">' +
-      '<div class="detail-heading">' +
-        '<div><h2>' + esc(c.name || "Кофейня") + (c.isNewEnabled ? ' <span class="new-badge">Новое</span>' : "") + "</h2></div>" +
-        '<button class="detail-close" type="button" aria-label="Закрыть">' + svgIcon(UI.x, 22) + "</button>" +
+      '<div class="cafe-detail-grid' + (photos.length ? " has-photos" : "") + '">' +
+        gallery +
+        '<div class="cafe-detail-info">' +
+          '<div class="detail-heading">' +
+            '<h2>' + esc(c.name || "Кофейня") + (c.isNewEnabled ? ' <span class="new-badge">Новое</span>' : "") + "</h2>" +
+            '<div class="detail-head-actions">' +
+              '<button class="detail-close" type="button" aria-label="Закрыть">' + svgIcon(UI.x, 22) + "</button>" +
+            "</div>" +
+          "</div>" +
+          (c.address ? '<p class="detail-address">' + esc(c.address) + "</p>" : "") +
+          (c.entranceInfo ? '<p class="detail-entrance">' + esc(c.entranceInfo) + "</p>" : "") +
+          '<div class="detail-top-actions">' +
+            (routeUrl ? '<a class="detail-route" href="' + esc(routeUrl) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.feet, 16) + "Построить маршрут</a>" : "") +
+            (Number.isFinite(c.lat) && Number.isFinite(c.lon)
+              ? '<button type="button" class="copy-coords" data-coords="' + esc(c.lat + ", " + c.lon) + '">' + svgIcon(UI.copy, 14) + "Скопировать координаты</button>"
+              : "") +
+          "</div>" +
+          (c.description ? '<p class="detail-description">' + esc(c.description) + "</p>" : "") +
+          branches +
+          (tags.length ? '<div class="detail-features">' + tags.map(t => '<span class="tag">' + featureIcon(t) + esc(labelFeature(t)) + "</span>").join("") + "</div>" : "") +
+          extraFields.join("") +
+          '<div class="detail-contacts-wrap">' + contactLinksHtml(c, mapLink) + "</div>" +
+          '<div class="detail-footer-meta">' +
+            '<button type="button" class="copy-link" data-share-url="' + esc(shareUrl) + '">' + svgIcon(UI.link, 14) + "Скопировать ссылку</button>" +
+            (c.updated ? "<span>Обновлено " + esc(formatRuDate(c.updated)) + "</span>" : "") +
+          "</div>" +
+        "</div>" +
       "</div>" +
-      (c.address ? '<p class="detail-address">' + esc(c.address) + "</p>" : "") +
-      (c.entranceInfo ? '<p class="detail-entrance">' + esc(c.entranceInfo) + "</p>" : "") +
-      '<div class="detail-util-row">' +
-        (Number.isFinite(c.lat) && Number.isFinite(c.lon)
-          ? '<button type="button" class="copy-coords" data-coords="' + esc(c.lat + ", " + c.lon) + '">' + svgIcon(UI.copy, 14) + "Скопировать координаты</button>"
-          : "") +
-        '<button type="button" class="copy-link" data-share-url="' + esc(shareUrl) + '">' + svgIcon(UI.link, 14) + "Скопировать ссылку</button>" +
-      "</div>" +
-      (routeUrl ? '<a class="detail-route" href="' + esc(routeUrl) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.feet, 17) + "Построить маршрут</a>" : "") +
-      gallery +
-      (c.description ? '<p class="detail-description">' + esc(c.description) + "</p>" : "") +
-      branches +
-      (tags.length ? '<div class="detail-features">' + tags.map(t => '<span class="tag">' + featureIcon(t) + esc(labelFeature(t)) + "</span>").join("") + "</div>" : "") +
-      extraFields.join("") +
-      '<div class="detail-contacts-wrap">' + contactLinksHtml(c, mapLink) + "</div>" +
     "</div>"
   );
 }
 
-function loadYmaps() {
+// Load Yandex Maps JS API v3 (primary, matches pridem.cc), with fallback to v2.1 if blocked
+function loadYmapsV3() {
   return new Promise((resolve, reject) => {
-    if (window.ymaps) return window.ymaps.ready(resolve);
-    const existing = document.querySelector('script[src*="api-maps.yandex.ru/2.1"]');
+    if (window.ymaps3) {
+      window.ymaps3.ready.then(() => resolve(window.ymaps3), reject);
+      return;
+    }
+    const existing = document.querySelector('script[src*="api-maps.yandex.ru/v3"]');
     if (existing) {
-      existing.addEventListener("load", () => window.ymaps.ready(resolve), { once: true });
+      existing.addEventListener("load", () => window.ymaps3.ready.then(() => resolve(window.ymaps3), reject), { once: true });
       existing.addEventListener("error", reject, { once: true });
       return;
     }
+    const s = document.createElement("script");
+    s.src = "https://api-maps.yandex.ru/v3/?apikey=" + encodeURIComponent(YANDEX_MAPS_KEY) + "&lang=ru_RU";
+    s.onload = () => {
+      if (!window.ymaps3) return reject(new Error("ymaps3 missing"));
+      window.ymaps3.ready.then(() => resolve(window.ymaps3), reject);
+    };
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+function loadYmaps21() {
+  return new Promise((resolve, reject) => {
+    if (window.ymaps) return window.ymaps.ready(resolve);
     const s = document.createElement("script");
     s.src = "https://api-maps.yandex.ru/2.1/?apikey=" + encodeURIComponent(YANDEX_MAPS_KEY) + "&lang=ru_RU";
     s.onload = () => window.ymaps.ready(resolve);
@@ -570,197 +647,354 @@ function loadYmaps() {
   });
 }
 
+function buildPinElement({ customMarker, slug, count = 0, isNew = false, title = "" }) {
+  const wrap = document.createElement("div");
+  wrap.className = "map-pin-wrap";
+  if (title) wrap.title = title;
+
+  const pin = document.createElement("div");
+  pin.className = "map-pin";
+  if (customMarker) {
+    const img = document.createElement("img");
+    img.className = "map-pin-custom";
+    img.src = asset(customMarker);
+    img.alt = "";
+    pin.appendChild(img);
+  } else {
+    const orn = document.createElement("span");
+    orn.className = "map-ornament " + (slug === "cheboksary" ? "map-ornament-cheboksary" : "map-ornament-neutral");
+    pin.appendChild(orn);
+  }
+  if (count > 1) {
+    const badge = document.createElement("span");
+    badge.className = "map-cluster-count";
+    badge.textContent = String(count);
+    pin.appendChild(badge);
+  }
+  wrap.appendChild(pin);
+
+  if (isNew && count <= 1) {
+    const newEl = document.createElement("span");
+    newEl.className = "map-new-badge";
+    newEl.textContent = "НОВАЯ";
+    wrap.appendChild(newEl);
+  }
+  return wrap;
+}
+
+// Compute tight city core center using median of valid coords so suburban outliers don't zoom out too far
+function computeInitialCamera(valid, venues, slug, defaultCenter, defaultZoom) {
+  if (Array.isArray(defaultCenter) && defaultCenter.length === 2) {
+    return { center: [defaultCenter[0], defaultCenter[1]], zoom: defaultZoom || cityDefaultZooms[slug] || 13 };
+  }
+  const allLon = [...valid.map(x => x.c.lon), ...venues.map(x => x.v.lon)].sort((a, b) => a - b);
+  const allLat = [...valid.map(x => x.c.lat), ...venues.map(x => x.v.lat)].sort((a, b) => a - b);
+  if (allLon.length) {
+    const mid = Math.floor(allLon.length / 2);
+    return {
+      center: [allLon[mid], allLat[mid]],
+      zoom: defaultZoom || cityDefaultZooms[slug] || 13
+    };
+  }
+  return { center: cityDefaultCenters[slug] || [47.2519, 56.1322], zoom: 13 };
+}
+
+// Simple zoom-aware spatial grid clustering for ymaps3 HTML markers
+function clusterItems(items, zoom) {
+  const z = Math.max(10, Math.min(18, Math.round(zoom || 13)));
+  if (z >= 17) return items.map(it => ({ items: [it], lon: it.c.lon, lat: it.c.lat }));
+  // Approximate grid cell in degrees for ~54px screen radius
+  const cellLon = 360 / (256 * Math.pow(2, z)) * 54;
+  const cellLat = cellLon * 0.65;
+  const buckets = new Map();
+  for (const it of items) {
+    const gx = Math.floor(it.c.lon / cellLon);
+    const gy = Math.floor(it.c.lat / cellLat);
+    const key = gx + ":" + gy;
+    let b = buckets.get(key);
+    if (!b) { b = []; buckets.set(key, b); }
+    b.push(it);
+  }
+  return [...buckets.values()].map(arr => ({
+    items: arr,
+    lon: arr.reduce((s, x) => s + x.c.lon, 0) / arr.length,
+    lat: arr.reduce((s, x) => s + x.c.lat, 0) / arr.length
+  }));
+}
+
 function createCityMapController(el, { list, onPick, places, accent, slug, customMarker, defaultCenter, defaultZoom }) {
   const shell = el.closest(".map-shell") || el.parentElement;
+  let mode = null; // "v3" | "v21"
   let map = null;
-  let clusterer = null;
-  let venueMarks = [];
+  let currentFiltered = list.map((c, i) => ({ c, i })).filter(({ c }) => Number.isFinite(c.lat) && Number.isFinite(c.lon));
   let showPlaces = true;
+  let v3CafeMarkers = [];
+  let v3VenueMarkers = [];
+  let v21Clusterer = null;
+  let v21VenueMarks = [];
+  let lastZoom = defaultZoom || cityDefaultZooms[slug] || 13;
+
+  const venues = [];
+  for (const place of places || []) {
+    for (const v of place.venues || []) {
+      if (v && v.visible !== false && Number.isFinite(v.lat) && Number.isFinite(v.lon)) {
+        venues.push({ v, place });
+      }
+    }
+  }
 
   const listBox = document.createElement("div");
   listBox.className = "map-cluster-list";
   listBox.hidden = true;
   shell.appendChild(listBox);
 
-  const hideList = () => {
+  const venuePopup = document.createElement("div");
+  venuePopup.className = "venue-popup";
+  venuePopup.hidden = true;
+  shell.appendChild(venuePopup);
+
+  const hidePopups = () => {
     listBox.hidden = true;
     listBox.innerHTML = "";
+    venuePopup.hidden = true;
+    venuePopup.innerHTML = "";
   };
-  const showList = objects => {
-    const items = objects
-      .map(obj => {
-        const i = obj.properties.get("cafeIndex");
-        const name = obj.properties.get("hintContent") || "Кофейня";
-        return '<li><button type="button" data-cafe-index="' + i + '">' + esc(name) + "</button></li>";
-      })
-      .join("");
+
+  const showList = arr => {
+    venuePopup.hidden = true;
     listBox.hidden = false;
     listBox.innerHTML =
-      '<div class="map-cluster-list-heading"><h3>Заведения: ' + objects.length + '</h3><button type="button" class="cluster-close" aria-label="Закрыть">×</button></div>' +
-      "<ul>" + items + "</ul>";
+      '<div class="map-cluster-list-heading"><h3>Заведения: ' + arr.length + '</h3><button type="button" class="cluster-close" aria-label="Закрыть">×</button></div>' +
+      "<ul>" + arr.map(({ c, i }) => '<li><button type="button" data-cafe-index="' + i + '">' + esc(c.name || "Кофейня") + "</button></li>").join("") + "</ul>";
+  };
+
+  const showVenuePopup = (v, place) => {
+    listBox.hidden = true;
+    venuePopup.hidden = false;
+    venuePopup.innerHTML =
+      "<div><strong>" + esc(place.name || v.name || "") + "</strong>" +
+      (v.name && v.name !== place.name ? "<span>" + esc(v.name) + "</span>" : "") +
+      (v.address ? "<span>" + esc(v.address) + "</span>" : "") +
+      '</div><button type="button" class="venue-close" aria-label="Закрыть">×</button>';
   };
 
   listBox.addEventListener("click", e => {
-    if (e.target.closest(".cluster-close")) { hideList(); return; }
+    if (e.target.closest(".cluster-close")) { hidePopups(); return; }
     const btn = e.target.closest("button[data-cafe-index]");
     if (!btn) return;
-    hideList();
+    hidePopups();
     if (onPick) onPick(Number(btn.dataset.cafeIndex));
   });
+  venuePopup.addEventListener("click", e => {
+    if (e.target.closest(".venue-close")) hidePopups();
+  });
 
-  const pinInnerHtml = customMarker
-    ? '<img class="map-pin-custom" src="' + esc(asset(customMarker)) + '" alt=""/>'
-    : '<span class="map-ornament ' + (slug === "cheboksary" ? "map-ornament-cheboksary" : "map-ornament-neutral") + '"></span>';
-
-  let iconOpts = null;
-
-  function buildMarks(items) {
-    return items
-      .filter(({ c }) => Number.isFinite(c.lat) && Number.isFinite(c.lon))
-      .map(({ c, i }) => {
-        const mark = new ymaps.Placemark(
-          [c.lat, c.lon],
-          { hintContent: c.name || "", cafeIndex: i },
-          iconOpts
-        );
-        mark.events.add("click", ev => {
-          ev.stopPropagation();
-          hideList();
-          if (onPick) onPick(i);
-        });
-        return mark;
+  function renderV3Markers(ymaps3) {
+    if (!map) return;
+    for (const m of v3CafeMarkers) map.removeChild(m);
+    v3CafeMarkers = [];
+    const groups = clusterItems(currentFiltered, map.zoom);
+    for (const g of groups) {
+      const single = g.items.length === 1 ? g.items[0] : null;
+      const elPin = buildPinElement({
+        customMarker,
+        slug,
+        count: g.items.length,
+        isNew: !!(single && single.c.isNewEnabled),
+        title: single ? (single.c.name || "") : ("Заведений: " + g.items.length)
       });
+      elPin.addEventListener("click", ev => {
+        ev.stopPropagation();
+        if (single) {
+          hidePopups();
+          if (onPick) onPick(single.i);
+        } else if ((map.zoom || 13) < 16) {
+          hidePopups();
+          map.setLocation({ center: [g.lon, g.lat], zoom: Math.min(17, (map.zoom || 13) + 2), duration: 250 });
+        } else {
+          showList(g.items);
+        }
+      });
+      const marker = new ymaps3.YMapMarker({ coordinates: [g.lon, g.lat] }, elPin);
+      map.addChild(marker);
+      v3CafeMarkers.push(marker);
+    }
   }
 
-  const ready = loadYmaps()
-    .then(() => {
-      const valid = list.map((c, i) => ({ c, i })).filter(({ c }) => Number.isFinite(c.lat) && Number.isFinite(c.lon));
-      const venues = [];
-      for (const place of places || []) {
-        for (const v of place.venues || []) {
-          if (v && v.visible !== false && Number.isFinite(v.lat) && Number.isFinite(v.lon)) {
-            venues.push({ v, place });
-          }
-        }
-      }
-      if (!valid.length && !venues.length) return;
+  function renderV3Venues(ymaps3) {
+    if (!map) return;
+    for (const m of v3VenueMarkers) map.removeChild(m);
+    v3VenueMarkers = [];
+    if (!showPlaces) return;
+    for (const { v, place } of venues) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "venue-pin-circle";
+      btn.title = place.name || v.name || "";
+      btn.setAttribute("aria-label", place.name || v.name || "Интересное место");
+      const img = document.createElement("img");
+      img.src = place.logo ? asset(place.logo) : pinUrl;
+      img.alt = "";
+      btn.appendChild(img);
+      btn.addEventListener("click", ev => {
+        ev.stopPropagation();
+        showVenuePopup(v, place);
+      });
+      const marker = new ymaps3.YMapMarker({ coordinates: [v.lon, v.lat] }, btn);
+      map.addChild(marker);
+      v3VenueMarkers.push(marker);
+    }
+  }
 
-      const initCenter = Array.isArray(defaultCenter) && defaultCenter.length === 2
-        ? [defaultCenter[1], defaultCenter[0]]
-        : valid.length
-          ? [valid[0].c.lat, valid[0].c.lon]
-          : [venues[0].v.lat, venues[0].v.lon];
-
-      map = new ymaps.Map(
-        el,
-        { center: initCenter, zoom: defaultZoom || 13, controls: ["zoomControl"] },
-        { suppressMapOpenBlock: true }
-      );
-      map.behaviors.disable("scrollZoom");
-
-      const PinLayout = ymaps.templateLayoutFactory.createClass('<div class="map-pin">' + pinInnerHtml + "</div>");
-      const ClusterLayout = ymaps.templateLayoutFactory.createClass(
-        '<div class="map-pin">' + pinInnerHtml + '<span class="map-cluster-count"></span></div>',
+  function buildV21Marks(items) {
+    return items.map(({ c, i }) => {
+      const mark = new ymaps.Placemark(
+        [c.lat, c.lon],
+        { hintContent: c.name || "", cafeIndex: i, isNew: !!c.isNewEnabled },
         {
-          build: function () {
-            ClusterLayout.superclass.build.call(this);
-            const geos = this.getData().properties.get("geoObjects");
-            const badge = this.getElement().querySelector(".map-cluster-count");
-            if (badge) badge.textContent = geos ? geos.length : "";
-          }
+          iconLayout: ymaps.templateLayoutFactory.createClass(
+            buildPinElement({ customMarker, slug, isNew: !!c.isNewEnabled, title: c.name || "" }).outerHTML
+          ),
+          iconShape: { type: "Circle", coordinates: [0, 0], radius: 24 }
         }
       );
-
-      iconOpts = {
-        iconLayout: PinLayout,
-        iconShape: { type: "Circle", coordinates: [16, 16], radius: 16 },
-        iconOffset: [-16, -16]
-      };
-
-      clusterer = new ymaps.Clusterer({
-        clusterIconLayout: ClusterLayout,
-        clusterIconShape: { type: "Circle", coordinates: [16, 16], radius: 18 },
-        clusterIconOffset: [-16, -16],
-        clusterDisableClickZoom: true,
-        gridSize: 64,
-        groupByCoordinates: false
-      });
-
-      map.events.add("click", hideList);
-
-      clusterer.events.add("click", e => {
-        const target = e.get("target");
-        if (!target.getGeoObjects) return;
-        e.preventDefault?.();
-        const objects = target.getGeoObjects();
-        const bounds = target.getBounds && target.getBounds();
-        if (bounds && map.getZoom() < 17) {
-          hideList();
-          map.setBounds(bounds, { checkZoomRange: true, zoomMargin: 48, duration: 200 });
-          return;
-        }
-        showList(objects);
-      });
-
-      clusterer.add(buildMarks(valid));
-      map.geoObjects.add(clusterer);
-
-      venueMarks = venues.map(({ v, place }) => {
-        const href = place.logo ? asset(place.logo) : pinUrl;
-        const mark = new ymaps.Placemark(
-          [v.lat, v.lon],
-          {
-            hintContent: place.name || v.name || "",
-            balloonContent: "<strong>" + esc(place.name || "") + "</strong><br>" + esc(v.name || "") + "<br>" + esc(v.address || "")
-          },
-          {
-            iconLayout: "default#image",
-            iconImageHref: href,
-            iconImageSize: [44, 44],
-            iconImageOffset: [-22, -22]
-          }
-        );
-        map.geoObjects.add(mark);
-        return mark;
-      });
-
-      const allPts = [...valid.map(({ c }) => [c.lat, c.lon]), ...venues.map(({ v }) => [v.lat, v.lon])];
-      if (allPts.length > 1) {
-        map.setBounds(ymaps.util.bounds.fromPoints(allPts), { checkZoomRange: true, zoomMargin: 36 });
-      }
-    })
-    .catch(() => {
-      el.innerHTML = '<div class="map-unavailable">Не удалось загрузить карту.</div>';
+      mark.events.add("click", ev => { ev.stopPropagation(); hidePopups(); if (onPick) onPick(i); });
+      return mark;
     });
+  }
+
+  const ready = loadYmapsV3()
+    .then(ymaps3 => {
+      mode = "v3";
+      const { YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapListener } = ymaps3;
+      const cam = computeInitialCamera(currentFiltered, venues, slug, defaultCenter, defaultZoom);
+      map = new YMap(el, { location: { center: cam.center, zoom: cam.zoom }, behaviors: ["drag", "pinchZoom", "dblClick"] });
+      map.addChild(new YMapDefaultSchemeLayer({}));
+      map.addChild(new YMapDefaultFeaturesLayer({}));
+      map.addChild(
+        new YMapListener({
+          layer: "any",
+          onClick: hidePopups,
+          onUpdate: ({ location }) => {
+            const z = Math.round((location?.zoom || 13) * 2) / 2;
+            if (Math.abs(z - lastZoom) >= 0.5) {
+              lastZoom = z;
+              renderV3Markers(ymaps3);
+            }
+          }
+        })
+      );
+      lastZoom = cam.zoom;
+      renderV3Markers(ymaps3);
+      renderV3Venues(ymaps3);
+    })
+    .catch(() =>
+      loadYmaps21()
+        .then(() => {
+          mode = "v21";
+          const cam = computeInitialCamera(currentFiltered, venues, slug, defaultCenter, defaultZoom);
+          map = new ymaps.Map(
+            el,
+            { center: [cam.center[1], cam.center[0]], zoom: cam.zoom, controls: [] },
+            { suppressMapOpenBlock: false }
+          );
+          map.behaviors.disable("scrollZoom");
+          const ClusterLayout = ymaps.templateLayoutFactory.createClass(
+            '<div class="map-pin-wrap"><div class="map-pin">' +
+              (customMarker
+                ? '<img class="map-pin-custom" src="' + esc(asset(customMarker)) + '" alt=""/>'
+                : '<span class="map-ornament ' + (slug === "cheboksary" ? "map-ornament-cheboksary" : "map-ornament-neutral") + '"></span>') +
+              '<span class="map-cluster-count"></span></div></div>',
+            {
+              build: function () {
+                ClusterLayout.superclass.build.call(this);
+                const geos = this.getData().properties.get("geoObjects");
+                const badge = this.getElement().querySelector(".map-cluster-count");
+                if (badge) badge.textContent = geos ? geos.length : "";
+              }
+            }
+          );
+          v21Clusterer = new ymaps.Clusterer({
+            clusterIconLayout: ClusterLayout,
+            clusterIconShape: { type: "Circle", coordinates: [0, 0], radius: 24 },
+            clusterDisableClickZoom: true,
+            gridSize: 64,
+            groupByCoordinates: false
+          });
+          v21Clusterer.events.add("click", e => {
+            const target = e.get("target");
+            if (!target.getGeoObjects) return;
+            e.preventDefault?.();
+            const objects = target.getGeoObjects();
+            const bounds = target.getBounds && target.getBounds();
+            if (bounds && map.getZoom() < 16) {
+              hidePopups();
+              map.setBounds(bounds, { checkZoomRange: true, zoomMargin: 48, duration: 200 });
+              return;
+            }
+            showList(objects.map(o => ({ i: o.properties.get("cafeIndex"), c: { name: o.properties.get("hintContent") } })));
+          });
+          v21Clusterer.add(buildV21Marks(currentFiltered));
+          map.geoObjects.add(v21Clusterer);
+          map.events.add("click", hidePopups);
+
+          v21VenueMarks = venues.map(({ v, place }) => {
+            const href = place.logo ? asset(place.logo) : pinUrl;
+            const layout = ymaps.templateLayoutFactory.createClass(
+              '<button type="button" class="venue-pin-circle" aria-label="' + esc(place.name || v.name || "") + '"><img src="' + esc(href) + '" alt=""/></button>'
+            );
+            const mark = new ymaps.Placemark([v.lat, v.lon], { hintContent: place.name || v.name || "" }, {
+              iconLayout: layout,
+              iconShape: { type: "Circle", coordinates: [0, 0], radius: 21 }
+            });
+            mark.events.add("click", ev => { ev.stopPropagation(); showVenuePopup(v, place); });
+            map.geoObjects.add(mark);
+            return mark;
+          });
+        })
+        .catch(() => {
+          el.innerHTML = '<div class="map-unavailable">Не удалось загрузить карту.</div>';
+        })
+    );
 
   return {
     update(filteredItems) {
+      currentFiltered = filteredItems.filter(({ c }) => Number.isFinite(c.lat) && Number.isFinite(c.lon));
       ready.then(() => {
-        if (!map || !clusterer) return;
-        hideList();
-        clusterer.removeAll();
-        clusterer.add(buildMarks(filteredItems));
+        if (!map) return;
+        hidePopups();
+        if (mode === "v3" && window.ymaps3) renderV3Markers(window.ymaps3);
+        else if (mode === "v21" && v21Clusterer) {
+          v21Clusterer.removeAll();
+          v21Clusterer.add(buildV21Marks(currentFiltered));
+        }
       });
     },
     togglePlaces(on) {
       showPlaces = on;
       ready.then(() => {
         if (!map) return;
-        for (const m of venueMarks) {
-          if (showPlaces) map.geoObjects.add(m);
-          else map.geoObjects.remove(m);
+        if (mode === "v3" && window.ymaps3) renderV3Venues(window.ymaps3);
+        else if (mode === "v21") {
+          for (const m of v21VenueMarks) {
+            if (showPlaces) map.geoObjects.add(m);
+            else map.geoObjects.remove(m);
+          }
         }
       });
     },
     focusCafe(cafe) {
       ready.then(() => {
         if (!map || !Number.isFinite(cafe.lat) || !Number.isFinite(cafe.lon)) return;
-        map.container.fitToViewport();
-        map.setCenter([cafe.lat, cafe.lon], 16, { duration: 250 });
+        if (mode === "v3") map.setLocation({ center: [cafe.lon, cafe.lat], zoom: 16, duration: 250 });
+        else if (mode === "v21") { map.container.fitToViewport(); map.setCenter([cafe.lat, cafe.lon], 16, { duration: 250 }); }
       });
     },
     resize() {
-      ready.then(() => { if (map) map.container.fitToViewport(); });
+      ready.then(() => {
+        if (!map) return;
+        if (mode === "v21") map.container.fitToViewport();
+      });
     }
   };
 }
@@ -776,53 +1010,74 @@ function haversineKm(a, b) {
 }
 
 function walkDistanceLabel(entry) {
-  const pts = Array.isArray(entry.path) && entry.path.length > 1
-    ? entry.path
-    : (entry.walk?.stops || entry.stops || []).map(s => s.coordinates).filter(c => Array.isArray(c) && c.length === 2);
-  if (pts.length < 2) return "";
+  const walk = entry.walk || entry;
+  if (typeof walk.distance === "string" && walk.distance.trim()) return walk.distance.trim();
+  if (typeof walk.distanceKm === "number" && walk.distanceKm > 0) return walk.distanceKm.toFixed(1).replace(".", ",") + " км пешком";
+  if (typeof entry.distance === "string" && entry.distance.trim()) return entry.distance.trim();
+  const stopCoords = (walk.stops || entry.stops || []).map(s => s.coordinates).filter(c => Array.isArray(c) && c.length === 2);
+  const pathPts = Array.isArray(entry.path) && entry.path.length > stopCoords.length ? entry.path : stopCoords;
+  if (pathPts.length < 2) return "";
   let total = 0;
-  for (let i = 1; i < pts.length; i++) total += haversineKm(pts[i - 1], pts[i]);
+  for (let i = 1; i < pathPts.length; i++) total += haversineKm(pathPts[i - 1], pathPts[i]);
   if (!Number.isFinite(total) || total <= 0) return "";
   return total.toFixed(1).replace(".", ",") + " км пешком";
 }
 
-function initWalkMap(el, entry) {
+function initWalkMap(el, entry, accent) {
   const walk = entry.walk || entry;
   const stops = walk.stops || entry.stops || [];
-  const pathPts = (Array.isArray(entry.path) && entry.path.length > 1 ? entry.path : []).map(p => [p[1], p[0]]);
+  const pathCoords = Array.isArray(entry.path) && entry.path.length > 1
+    ? entry.path
+    : stops.map(s => s.coordinates).filter(c => Array.isArray(c) && c.length === 2);
   const stopPts = stops
     .filter(s => Array.isArray(s.coordinates) && s.coordinates.length === 2)
-    .map((s, idx) => ({ idx: idx + 1, name: s.name || (s.type === "cafe" ? "Кофейня" : "Точка " + (idx + 1)), lat: s.coordinates[1], lon: s.coordinates[0] }));
+    .map((s, idx) => ({ idx: idx + 1, name: s.name || (s.type === "cafe" ? "Кофейня" : "Точка " + (idx + 1)), lon: s.coordinates[0], lat: s.coordinates[1], isCafe: s.type === "cafe" }));
+  if (!pathCoords.length && !stopPts.length) { el.remove(); return; }
 
-  if (!pathPts.length && !stopPts.length) { el.remove(); return; }
-
-  loadYmaps()
-    .then(() => {
-      const center = stopPts.length ? [stopPts[0].lat, stopPts[0].lon] : pathPts[0];
-      const map = new ymaps.Map(el, { center, zoom: 14, controls: ["zoomControl"] }, { suppressMapOpenBlock: true });
-      map.behaviors.disable("scrollZoom");
-
-      if (pathPts.length > 1) {
-        const line = new ymaps.Polyline(pathPts, {}, { strokeColor: "#562510", strokeWidth: 4, strokeOpacity: 0.85 });
-        map.geoObjects.add(line);
+  loadYmapsV3()
+    .then(ymaps3 => {
+      const { YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapMarker, YMapFeature } = ymaps3;
+      const center = stopPts.length ? [stopPts[0].lon, stopPts[0].lat] : pathCoords[0];
+      const map = new YMap(el, { location: { center, zoom: 13.5 }, behaviors: ["drag", "pinchZoom", "dblClick"] });
+      map.addChild(new YMapDefaultSchemeLayer({}));
+      map.addChild(new YMapDefaultFeaturesLayer({}));
+      if (pathCoords.length > 1) {
+        map.addChild(new YMapFeature({
+          geometry: { type: "LineString", coordinates: pathCoords },
+          style: { stroke: [{ color: accent || "#562510", width: 4, opacity: 0.85 }] }
+        }));
       }
       stopPts.forEach(pt => {
-        const mark = new ymaps.Placemark(
-          [pt.lat, pt.lon],
-          { iconContent: String(pt.idx), hintContent: pt.name },
-          { preset: "islands#brownCircleIcon" }
-        );
-        map.geoObjects.add(mark);
+        const badge = document.createElement("div");
+        badge.className = "walk-stop-number" + (pt.isCafe ? " cafe" : "");
+        badge.style.cssText = "width:30px;height:30px;font-size:13px;transform:translate(-50%,-50%);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.22);";
+        badge.textContent = String(pt.idx);
+        badge.title = pt.name;
+        map.addChild(new YMapMarker({ coordinates: [pt.lon, pt.lat] }, badge));
       });
-      const all = [...pathPts, ...stopPts.map(p => [p.lat, p.lon])];
-      if (all.length > 1) map.setBounds(ymaps.util.bounds.fromPoints(all), { checkZoomRange: true, zoomMargin: 36 });
     })
-    .catch(() => { el.innerHTML = '<div class="map-unavailable">Не удалось загрузить карту маршрута.</div>'; });
+    .catch(() =>
+      loadYmaps21()
+        .then(() => {
+          const pts21 = pathCoords.map(p => [p[1], p[0]]);
+          const map = new ymaps.Map(el, { center: pts21[0], zoom: 14, controls: [] });
+          map.behaviors.disable("scrollZoom");
+          if (pts21.length > 1) {
+            map.geoObjects.add(new ymaps.Polyline(pts21, {}, { strokeColor: accent || "#562510", strokeWidth: 4, strokeOpacity: 0.85 }));
+          }
+          stopPts.forEach(pt => {
+            map.geoObjects.add(new ymaps.Placemark([pt.lat, pt.lon], { iconContent: String(pt.idx), hintContent: pt.name }, { preset: "islands#brownCircleIcon" }));
+          });
+          if (pts21.length > 1) map.setBounds(ymaps.util.bounds.fromPoints(pts21), { checkZoomRange: true, zoomMargin: 36 });
+        })
+        .catch(() => { el.innerHTML = '<div class="map-unavailable">Не удалось загрузить карту маршрута.</div>'; })
+    );
 }
 
 function renderRoutes(data, slug, extra, journalOn) {
   const cityName = data.city?.name || cityNames[slug] || slug;
   const cityPrep = cityPrepositional[slug] || cityName;
+  const accent = data.city?.color || cityColors[slug] || "#562510";
   const entries = (data.walks || []).filter(w => {
     const walk = w.walk || w;
     return walk && walk.title && walk.status !== "draft";
@@ -865,18 +1120,22 @@ function renderRoutes(data, slug, extra, journalOn) {
           stops.map((s, idx) => {
             const linkedCafe = s.cafeId ? cafeById.get(s.cafeId) : null;
             const stopTitle = s.name || linkedCafe?.name || (s.type === "cafe" ? "Кофейня" : "Остановка " + (idx + 1));
-            const cafeHref = linkedCafe ? new URL(slug + "/?cafe=" + encodeURIComponent(linkedCafe.id), ROOT).href : "";
+            const cafeHref = linkedCafe ? new URL(slug + "/?coffee=" + encodeURIComponent(linkedCafe.id), ROOT).href : "";
             return (
               '<li class="walk-stop">' +
-                '<div class="walk-stop-head">' +
-                  '<span class="walk-stop-index">' + String(idx + 1).padStart(2, "0") + "</span>" +
-                  "<div><h3>" + esc(stopTitle) + "</h3>" +
-                  (s.visit ? '<span class="walk-stop-visit">' + esc(s.visit) + "</span>" : "") +
+                '<span class="walk-stop-number' + (s.type === "cafe" ? " cafe" : "") + '">' + String(idx + 1) + "</span>" +
+                '<div class="walk-stop-body">' +
+                  '<div class="walk-stop-meta">' +
+                    (s.type === "cafe" ? "<span>Кофейня</span>" : "<span>Точка маршрута</span>") +
+                    (s.visit ? "<span>" + esc(s.visit) + "</span>" : "") +
                   "</div>" +
+                  "<h3>" + esc(stopTitle) + "</h3>" +
+                  (s.description ? "<p>" + esc(s.description) + "</p>" : "") +
+                  (cafeHref ? '<p style="margin-top:10px"><a class="detail-link" href="' + esc(cafeHref) + '">' + svgIcon(UI.coffee, 15) + "Открыть карточку кофейни</a></p>" : "") +
                 "</div>" +
-                (s.description ? "<p>" + esc(s.description) + "</p>" : "") +
-                (cafeHref ? '<p style="margin-top:8px"><a class="detail-link" href="' + esc(cafeHref) + '">' + svgIcon(UI.coffee, 15) + "Открыть карточку кофейни</a></p>" : "") +
-                (s.photo?.src ? '<figure class="walk-stop-photo"><img src="' + esc(asset(s.photo.src)) + '" alt="' + esc(stopTitle) + '" loading="lazy"/></figure>' : "") +
+                (s.photo?.src
+                  ? '<figure class="walk-photo"><div class="walk-photo-frame"><img src="' + esc(asset(s.photo.src)) + '" alt="' + esc(stopTitle) + '" loading="lazy"/></div></figure>'
+                  : '<div></div>') +
               "</li>"
             );
           }).join("") +
@@ -887,7 +1146,7 @@ function renderRoutes(data, slug, extra, journalOn) {
 
     bindNavEvents();
     const mapEl = document.getElementById("walk-map");
-    if (mapEl) initWalkMap(mapEl, entry);
+    if (mapEl) initWalkMap(mapEl, entry, accent);
     return;
   }
 
@@ -935,16 +1194,18 @@ function renderRoutes(data, slug, extra, journalOn) {
   bindNavEvents();
 }
 
-function formatRuDate(iso) {
-  if (!iso) return "";
-  try {
-    return new Date(iso).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
-  } catch {
-    return iso;
-  }
+function estimateReadMinutes(art) {
+  if (Number(art.readMinutes) > 0) return Number(art.readMinutes);
+  const words = (art.blocks || [])
+    .map(b => (b.runs || []).map(r => r.text || "").join(" "))
+    .join(" ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+  return Math.max(1, Math.round(words / 180));
 }
 
-function articleCoverHtml(art, cityName) {
+function articleCoverHtml(art, cityName, showCaption = false) {
   if (art.cover?.src || typeof art.cover === "string") {
     return '<img class="news-cover" src="' + esc(asset(art.cover)) + '" alt="' + esc(art.title || "") + '" loading="lazy"/>';
   }
@@ -955,7 +1216,8 @@ function articleCoverHtml(art, cityName) {
       '<circle cx="360" cy="160" r="145" fill="#fff0d6" opacity=".35"/>' +
       '<path d="M40 32h640v256H40z" fill="none" stroke="#563526" opacity=".25"/>' +
       '<text x="54" y="276" fill="#563526" font-size="11" font-weight="600" letter-spacing="2">ПРИДЁМ · ' + esc(cityName.toUpperCase()) + "</text>" +
-    "</svg>"
+    "</svg>" +
+    (showCaption ? '<div class="news-credit">Редакционная иллюстрация, не фотография напитка или заведения.</div>' : "")
   );
 }
 
@@ -980,6 +1242,7 @@ function renderJournal(data, slug, extra) {
   if (extra) {
     const art = articles.find(a => a.slug === extra);
     if (!art) { location.replace(new URL(slug + "/news/", ROOT).href); return; }
+    const readMin = estimateReadMinutes(art);
     const blocksHtml = (art.blocks || [])
       .map(b => {
         if (b.type === "heading") return "<h2>" + renderRuns(b.runs) + "</h2>";
@@ -1003,13 +1266,13 @@ function renderJournal(data, slug, extra) {
         '<a class="news-back" href="' + esc(new URL(slug + "/news/", ROOT).href) + '">← Все материалы журнала</a>' +
         '<article class="news-detail">' +
           '<div class="news-meta">' +
-            (art.date ? '<time datetime="' + esc(art.date) + '">' + esc(formatRuDate(art.date)) + "</time>" : "") +
-            (art.readMinutes ? "<span>" + art.readMinutes + " мин чтения</span>" : "") +
+            (art.date ? '<time datetime="' + esc(art.date) + '">' + esc(formatRuDate(art.date)) + " г.</time>" : "") +
+            "<span>" + readMin + " мин чтения</span>" +
             (art.author ? "<span>" + esc(art.author) + "</span>" : "") +
           "</div>" +
           "<h1>" + esc(art.title) + "</h1>" +
           (art.description ? '<p class="news-lead">' + esc(art.description) + "</p>" : "") +
-          articleCoverHtml(art, cityName) +
+          articleCoverHtml(art, cityName, true) +
           '<div class="news-text">' + blocksHtml + "</div>" +
           sourcesHtml +
         "</article>" +
@@ -1032,7 +1295,7 @@ function renderJournal(data, slug, extra) {
             articles.map(art =>
               '<article class="news-card">' +
                 '<a href="' + esc(new URL(slug + "/news/" + encodeURIComponent(art.slug) + "/", ROOT).href) + '">' +
-                  articleCoverHtml(art, cityName) +
+                  articleCoverHtml(art, cityName, false) +
                   '<div class="news-card-body">' +
                     (art.date ? '<time datetime="' + esc(art.date) + '">' + esc(formatRuDate(art.date)) + "</time>" : "") +
                     "<h2>" + esc(art.title) + "</h2>" +
@@ -1112,11 +1375,11 @@ async function render() {
     const places = data.catalog?.places || [];
     const visibleVenuesCount = places.reduce((acc, p) => acc + (p.venues || []).filter(v => v && v.visible !== false).length, 0);
     const params = new URLSearchParams(location.search);
-    const startView = params.get("view") === "list" ? "list" : "map";
+    let currentView = params.get("view") === "list" ? "list" : "map";
 
-    const resultsLabel = count => {
+    const resultsLabel = (count, view = currentView) => {
       const cafePart = count + " " + pluralRu(count, "кофейня", "кофейни", "кофеен");
-      const placePart = visibleVenuesCount
+      const placePart = view === "map" && visibleVenuesCount
         ? '<span class="results-places"> · ' + visibleVenuesCount + " " + pluralRu(visibleVenuesCount, "место", "места", "мест") + "</span>"
         : "";
       return cafePart + placePart;
@@ -1132,7 +1395,7 @@ async function render() {
         "<main>" +
           '<section class="hero">' +
             '<a href="' + esc(new URL(slug + "/routes/", ROOT).href) + '" class="hero-monument-link" style="outline-color:' + esc(cityAccent) + '" aria-label="Открыть городские маршруты">' +
-              '<img class="hero-monument" src="' + esc(monumentSrc(data)) + '" alt="" style="object-fit:contain" onerror="this.style.display=\'none\'"/>' +
+              '<img class="hero-monument" src="' + esc(monumentSrc(data)) + '" alt="" style="object-fit:contain" fetchpriority="high" onerror="this.style.display=\'none\'"/>' +
             "</a>" +
             '<div class="eyebrow guide-caption"><span></span>Независимый городской гид</div>' +
             '<div class="hero-row"><h1 aria-label="Кофейни ' + esc(cityName) + '"><span>Кофейни</span><span>' + esc(cityName) + "</span></h1></div>" +
@@ -1147,10 +1410,10 @@ async function render() {
                 "</label>" +
               "</div>" +
               '<div class="results-toolbar">' +
-                '<div class="results-summary"><span class="results" id="result-count" role="status">' + resultsLabel(list.length) + "</span></div>" +
+                '<div class="results-summary"><span class="results" id="result-count" role="status">' + resultsLabel(list.length, currentView) + "</span></div>" +
                 '<div class="tabs" role="group" aria-label="Режим просмотра">' +
-                  '<button type="button" id="view-map" class="' + (startView === "map" ? "on" : "") + '" aria-pressed="' + (startView === "map") + '">' + svgIcon(UI.pin, 17, 2) + " На карте</button>" +
-                  '<button type="button" id="view-list" class="' + (startView === "list" ? "on" : "") + '" aria-pressed="' + (startView === "list") + '">' + svgIcon(UI.list, 17, 2) + " Списком</button>" +
+                  '<button type="button" id="view-map" class="' + (currentView === "map" ? "on" : "") + '" aria-pressed="' + (currentView === "map") + '">' + svgIcon(UI.pin, 17, 2) + " На карте</button>" +
+                  '<button type="button" id="view-list" class="' + (currentView === "list" ? "on" : "") + '" aria-pressed="' + (currentView === "list") + '">' + svgIcon(UI.list, 17, 2) + " Списком</button>" +
                 "</div>" +
                 '<div class="mobile-filter-controls">' +
                   '<div class="mobile-filter-row">' +
@@ -1174,15 +1437,15 @@ async function render() {
                 "</div>" +
               "</div>" +
             "</div>" +
-            '<div class="map-layout" id="map-section"' + (startView === "list" ? " hidden" : "") + ">" +
+            '<div class="map-layout" id="map-section"' + (currentView === "list" ? " hidden" : "") + ">" +
               '<div style="--map-city-accent:' + esc(cityAccent) + ';--map-count-ink:#ffffff" class="map-shell">' +
                 '<div id="city-map" class="map-canvas" role="region" aria-label="Карта кофеен"></div>' +
                 (visibleVenuesCount
-                  ? '<button type="button" class="map-place-toggle" id="map-place-toggle" aria-pressed="true"><span class="map-place-toggle-label">' + svgIcon(UI.layers, 15, 2) + "Места</span></button>"
+                  ? '<button type="button" class="map-place-toggle" id="map-place-toggle" aria-pressed="true"><span class="map-place-toggle-label">' + svgIcon(UI.layers, 15, 2) + "Интересные места</span></button>"
                   : "") +
               "</div>" +
             "</div>" +
-            '<div class="catalog-layout" id="cafes-section"' + (startView === "map" ? " hidden" : "") + ">" +
+            '<div class="catalog-layout" id="cafes-section"' + (currentView === "map" ? " hidden" : "") + ">" +
               '<div class="catalog" id="cafes">' + list.map((c, i) => cafeCardHtml(c, i, i)).join("") + "</div>" +
             "</div>" +
           "</section>" +
@@ -1191,6 +1454,10 @@ async function render() {
         "</main>" +
         guideFooterHtml({ city: cityName }) +
         '<dialog id="cafe-dialog" class="cafe-dialog" aria-label="Карточка кофейни"></dialog>' +
+        '<dialog id="photo-lightbox" class="photo-lightbox" aria-label="Просмотр фото">' +
+          '<button type="button" class="lightbox-close" aria-label="Закрыть фото">' + svgIcon(UI.x, 22, 2) + "</button>" +
+          '<img id="lightbox-img" src="" alt=""/>' +
+        "</dialog>" +
       "</div>";
 
     bindNavEvents();
@@ -1198,6 +1465,8 @@ async function render() {
 
     const grid = document.getElementById("cafes");
     const dialog = document.getElementById("cafe-dialog");
+    const lightbox = document.getElementById("photo-lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
     const input = document.getElementById("search");
     const resultCount = document.getElementById("result-count");
     const mobileSheet = document.getElementById("mobile-features");
@@ -1212,18 +1481,21 @@ async function render() {
     const activeTags = new Set();
     let slides = [];
     let slide = 0;
+    let lastFilteredCount = list.length;
 
     function showSlide(n) {
       if (!slides.length) return;
       slide = (n + slides.length) % slides.length;
+      const src = asset(slides[slide]);
       const img = dialog.querySelector(".car-main");
-      if (img) img.src = asset(slides[slide]);
+      if (img) img.src = src;
+      if (lightbox.open && lightboxImg) lightboxImg.src = src;
       const count = dialog.querySelector(".car-count");
       if (count) count.textContent = (slide + 1) + " / " + slides.length;
       dialog.querySelectorAll(".thumb").forEach((b, i) => b.classList.toggle("on", i === slide));
     }
 
-    function openCard(i) {
+    function openCard(i, pushUrl = true) {
       const cafe = list[i];
       if (!cafe) return;
       slides = (Array.isArray(cafe.photos) ? cafe.photos : [])
@@ -1232,11 +1504,26 @@ async function render() {
       slide = 0;
       dialog.innerHTML = cafeDetailsHtml(cafe, list, slug);
       if (!dialog.open) dialog.showModal();
+      if (pushUrl && cafe.id) {
+        const url = new URL(location.href);
+        url.searchParams.delete("cafe");
+        url.searchParams.set("coffee", cafe.id);
+        if (url.href !== location.href) history.pushState({ view: currentView, coffee: cafe.id }, "", url.pathname + url.search + url.hash);
+      }
     }
+
+    dialog.addEventListener("close", () => {
+      const url = new URL(location.href);
+      if (url.searchParams.has("coffee") || url.searchParams.has("cafe")) {
+        url.searchParams.delete("coffee");
+        url.searchParams.delete("cafe");
+        history.pushState({ view: currentView, coffee: null }, "", url.pathname + url.search + url.hash);
+      }
+    });
 
     const mapCtrl = createCityMapController(document.getElementById("city-map"), {
       list,
-      onPick: openCard,
+      onPick: idx => openCard(idx, true),
       places,
       accent: cityAccent,
       slug,
@@ -1245,20 +1532,37 @@ async function render() {
       defaultZoom: data.city?.initialZoom
     });
 
-    function setView(mode) {
-      const isMap = mode === "map";
+    function setView(mode, pushUrl = true) {
+      currentView = mode === "list" ? "list" : "map";
+      const isMap = currentView === "map";
       mapBtn.classList.toggle("on", isMap);
       listBtn.classList.toggle("on", !isMap);
       mapBtn.setAttribute("aria-pressed", String(isMap));
       listBtn.setAttribute("aria-pressed", String(!isMap));
       mapSection.hidden = !isMap;
       listSection.hidden = isMap;
+      if (resultCount) resultCount.innerHTML = resultsLabel(lastFilteredCount, currentView);
       if (isMap) mapCtrl.resize();
-      const url = new URL(location.href);
-      if (isMap) url.searchParams.delete("view");
-      else url.searchParams.set("view", "list");
-      history.replaceState(null, "", url.pathname + url.search + url.hash);
+      if (pushUrl) {
+        const url = new URL(location.href);
+        if (isMap) url.searchParams.delete("view");
+        else url.searchParams.set("view", "list");
+        if (url.href !== location.href) history.pushState({ view: currentView }, "", url.pathname + url.search + url.hash);
+      }
     }
+
+    window.addEventListener("popstate", () => {
+      const p = new URLSearchParams(location.search);
+      const nextView = p.get("view") === "list" ? "list" : "map";
+      if (nextView !== currentView) setView(nextView, false);
+      const cid = p.get("coffee") || p.get("cafe");
+      if (cid) {
+        const idx = list.findIndex(c => c.id === cid);
+        if (idx >= 0) openCard(idx, false);
+      } else if (dialog.open) {
+        dialog.close();
+      }
+    });
 
     function syncTagButtons() {
       document.querySelectorAll("#desktop-tags button[data-tag], #mobile-tags button[data-tag]").forEach(b => {
@@ -1282,11 +1586,12 @@ async function render() {
           return matchQ && matchTags;
         });
 
+      lastFilteredCount = filtered.length;
       grid.innerHTML = filtered.length
         ? filtered.map(({ c, i }, idx) => cafeCardHtml(c, i, idx)).join("")
         : '<p class="empty">По выбранным фильтрам ничего не найдено.</p>';
 
-      if (resultCount) resultCount.innerHTML = resultsLabel(filtered.length);
+      if (resultCount) resultCount.innerHTML = resultsLabel(filtered.length, currentView);
       if (sheetCount) {
         sheetCount.textContent = filtered.length + " " + pluralRu(filtered.length, "кофейню", "кофейни", "кофеен");
       }
@@ -1332,21 +1637,26 @@ async function render() {
       const focusBtn = e.target.closest("[data-focus-map]");
       if (focusBtn) {
         const idx = Number(focusBtn.dataset.focusMap);
-        setView("map");
+        setView("map", true);
         if (list[idx]) mapCtrl.focusCafe(list[idx]);
         document.getElementById("explore")?.scrollIntoView({ behavior: "smooth" });
         return;
       }
       const openBtn = e.target.closest("[data-open-cafe]");
-      if (openBtn) {
-        openCard(Number(openBtn.dataset.openCafe));
-      }
+      if (openBtn) openCard(Number(openBtn.dataset.openCafe), true);
     });
 
     dialog.addEventListener("click", e => {
       if (e.target === dialog || e.target.closest(".detail-close")) { dialog.close(); return; }
       if (e.target.closest(".car-prev")) { showSlide(slide - 1); return; }
       if (e.target.closest(".car-next")) { showSlide(slide + 1); return; }
+      if (e.target.closest(".car-fullscreen") || e.target.closest(".car-main")) {
+        if (slides.length && lightbox && lightboxImg) {
+          lightboxImg.src = asset(slides[slide]);
+          lightbox.showModal();
+        }
+        return;
+      }
       const thumb = e.target.closest(".thumb");
       if (thumb) { showSlide(Number(thumb.dataset.slide)); return; }
 
@@ -1377,8 +1687,12 @@ async function render() {
       const branch = e.target.closest(".branch-item");
       if (branch) {
         const idx = list.findIndex(c => c.id === branch.dataset.cafeId);
-        if (idx >= 0) openCard(idx);
+        if (idx >= 0) openCard(idx, true);
       }
+    });
+
+    lightbox?.addEventListener("click", e => {
+      if (e.target === lightbox || e.target.closest(".lightbox-close")) lightbox.close();
     });
 
     dialog.addEventListener("keydown", e => {
@@ -1387,14 +1701,14 @@ async function render() {
     });
 
     input.addEventListener("input", applyFilters);
-    mapBtn.addEventListener("click", () => setView("map"));
-    listBtn.addEventListener("click", () => setView("list"));
+    mapBtn.addEventListener("click", () => setView("map", true));
+    listBtn.addEventListener("click", () => setView("list", true));
 
-    // Deep-link ?cafe=<id>
-    const initialCafeId = params.get("cafe");
+    // Support both original ?coffee=<id> and legacy ?cafe=<id>
+    const initialCafeId = params.get("coffee") || params.get("cafe");
     if (initialCafeId) {
       const idx = list.findIndex(c => c.id === initialCafeId);
-      if (idx >= 0) openCard(idx);
+      if (idx >= 0) openCard(idx, false);
     }
   } catch (e) {
     console.error(e);
