@@ -44,6 +44,12 @@ for (const city of index.cities) {
     }
     allAssets.add(path);
   }
+  // Ensure artwork monument & marker paths are included if relative
+  for (const extra of [snap.artwork?.monument, snap.artwork?.marker]) {
+    if (typeof extra === "string" && extra.startsWith("/") && !extra.includes("..")) {
+      allAssets.add(extra);
+    }
+  }
   console.log(city.slug + ": " + cafeCount + " cafes, " + snap.assets.length + " assets");
 }
 
@@ -86,8 +92,24 @@ for (const path of allAssets) {
 
 await cp("assets/original-icons", join(root, "assets", "original-icons"), { recursive: true });
 await cp("assets/fonts", join(root, "assets", "fonts"), { recursive: true });
-// Branding assets used by the static frontend
-for (const name of ["pridem-logo-clean.png", "monument-hero-warm.webp", "coffee-ornament-pin.webp", "coffee-marker-neutral.svg", "favicon-32.png", "apple-touch-icon.png", "cinemacheb-logo-small.webp"]) {
+
+// Branding, monuments, favicons & author signature used by the static frontend
+const staticAssets = [
+  "pridem-logo-clean.png",
+  "dirosn-signature.png",
+  "monument-hero-warm.webp",
+  "5gorsk-eagle-original.webp",
+  "krasnodar-catherine-ii-warm.webp",
+  "coffee-ornament-pin.webp",
+  "coffee-ornament.png",
+  "coffee-marker-neutral.svg",
+  "favicon.svg",
+  "favicon-32.png",
+  "favicon-16.png",
+  "apple-touch-icon.png",
+  "cinemacheb-logo-small.webp"
+];
+for (const name of staticAssets) {
   try { await copyFile(join("assets", name), join(root, "assets", name)); } catch {}
 }
 
@@ -97,25 +119,49 @@ await copyFile("styles.css", join(root, "styles.css"));
 await writeFile(join(root, ".nojekyll"), "");
 
 const html = await readFile("index.html", "utf8");
-const pageHtml = (depth, title) => "../".repeat(depth).length
-  ? html
-      .replaceAll('href="./', 'href="' + "../".repeat(depth))
-      .replaceAll('src="./', 'src="' + "../".repeat(depth))
-      .replace("<title>Придём — городской гид</title>", "<title>" + title + "</title>")
-  : html;
+const pageHtml = (depth, title) => {
+  const prefix = "../".repeat(depth);
+  let out = html.replace("<title>Придём — городской гид</title>", "<title>" + title + "</title>");
+  if (prefix) {
+    out = out
+      .replaceAll('href="./', 'href="' + prefix)
+      .replaceAll('src="./', 'src="' + prefix);
+  }
+  return out;
+};
+
 for (const city of index.cities) {
+  const cityName = city.name || city.slug;
   const dir = join(root, city.slug);
   await mkdir(dir, { recursive: true });
-  await writeFile(join(dir, "index.html"), pageHtml(1, "Придём — " + (city.name || city.slug)));
+  await writeFile(join(dir, "index.html"), pageHtml(1, "Кофейни — " + cityName + " | Придём"));
+
   const snap = JSON.parse(await readFile(join(root, "data", city.slug + ".json"), "utf8"));
+
+  // Routes & individual walks
   const walks = (snap.walks || []).map(w => w.walk || w).filter(w => w && w.slug && w.status !== "draft");
   const routesDir = join(dir, "routes");
   await mkdir(routesDir, { recursive: true });
-  await writeFile(join(routesDir, "index.html"), pageHtml(2, "Маршруты — " + (city.name || city.slug)));
+  await writeFile(join(routesDir, "index.html"), pageHtml(2, "Маршруты — " + cityName + " | Придём"));
   for (const walk of walks) {
     const walkDir = join(routesDir, walk.slug);
     await mkdir(walkDir, { recursive: true });
-    await writeFile(join(walkDir, "index.html"), pageHtml(3, walk.title + " — " + (city.name || city.slug)));
+    await writeFile(join(walkDir, "index.html"), pageHtml(3, walk.title + " — " + cityName + " | Придём"));
+  }
+
+  // Journal / News pages when enabled
+  const articles = snap.journal?.enabled ? (snap.journal.articles || []).filter(a => a && a.slug) : [];
+  if (articles.length) {
+    for (const seg of ["news", "journal"]) {
+      const newsDir = join(dir, seg);
+      await mkdir(newsDir, { recursive: true });
+      await writeFile(join(newsDir, "index.html"), pageHtml(2, "Журнал — " + cityName + " | Придём"));
+      for (const art of articles) {
+        const artDir = join(newsDir, art.slug);
+        await mkdir(artDir, { recursive: true });
+        await writeFile(join(artDir, "index.html"), pageHtml(3, (art.title || "Статья") + " — Журнал | Придём"));
+      }
+    }
   }
 }
 
