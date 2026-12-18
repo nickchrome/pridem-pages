@@ -1517,7 +1517,14 @@ async function render() {
       if (url.searchParams.has("coffee") || url.searchParams.has("cafe")) {
         url.searchParams.delete("coffee");
         url.searchParams.delete("cafe");
-        history.pushState({ view: currentView, coffee: null }, "", url.pathname + url.search + url.hash);
+        // Closing a card should clean the current history entry, not create a
+        // new one that lets Back reopen the same card immediately.
+        const previousState = history.state && typeof history.state === "object" ? history.state : {};
+        history.replaceState(
+          { ...previousState, view: currentView, coffee: null },
+          "",
+          url.pathname + url.search + url.hash
+        );
       }
     });
 
