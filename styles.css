@@ -37,9 +37,16 @@
 /* 2. Desktop filter chips: 2 balanced single-line rows (4 + 4) */
 .discovery-features .feature-row {
   display: flex !important;
-  flex-direction: column !important;
+  flex-wrap: wrap !important;
   align-items: flex-start !important;
-  gap: 8px !important;
+  gap: 5px 6px !important;
+}
+@media (min-width: 1024px) {
+  .discovery-features .feature-row {
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    gap: 5px !important;
+  }
 }
 .discovery-features .feature-row .feature-group {
   display: flex !important;
@@ -129,7 +136,8 @@
 }
 
 .map-new-badge {
-  margin-top: 2px;
+  margin-top: 0;
+  left: calc(50% - 1px);
   padding: 2px 6px;
   border-radius: 999px;
   background: #fff7e8;

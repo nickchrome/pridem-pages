@@ -30,7 +30,7 @@ const cityDefaultCenters = {
   "5gorsk": [43.0594, 44.0486]
 };
 const cityDefaultZooms = {
-  cheboksary: 12,
+  cheboksary: 11.5,
   novoross: 13,
   krasnodar: 13,
   voronezh: 13,
@@ -612,7 +612,7 @@ function cafeDetailsHtml(c, list, slug) {
   );
 }
 
-// Load Yandex Maps JS API v3 (primary, matches pridem.cc), with fallback to v2.1 if blocked
+// Load Yandex Maps JS API v3 (primary), with fallback to v2.1 if blocked
 function loadYmapsV3() {
   return new Promise((resolve, reject) => {
     if (window.ymaps3) {
