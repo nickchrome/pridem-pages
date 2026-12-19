@@ -23,7 +23,7 @@ const cityColors = {
   "5gorsk": "#826BA0"
 };
 const cityDefaultCenters = {
-  cheboksary: [47.2519, 56.1322],
+  cheboksary: [47.275, 56.1322],
   novoross: [37.7686, 44.7239],
   krasnodar: [38.9753, 45.0355],
   voronezh: [39.2003, 51.6608],
@@ -466,7 +466,7 @@ function cafeCardHtml(c, origIdx, displayNum) {
   const address = c.address || "";
   const tags = tagsOf(c).slice(0, 4);
   const numStr = String(displayNum + 1).padStart(2, "0");
-  const newBadge = c.isNewEnabled ? ' <span class="new-badge">Новое</span>' : "";
+  const newBadge = c.isNewEnabled ? ' <span class="cafe-new-badge">НОВАЯ</span>' : "";
 
   return (
     '<article id="' + esc(c.id || "cafe-" + origIdx) + '" class="coffee-card" data-cafe-index="' + origIdx + '">' +
@@ -492,6 +492,31 @@ function cafeCardHtml(c, origIdx, displayNum) {
       "</div>" +
     "</article>"
   );
+}
+
+function normalizeMenu(c) {
+  const m = c?.menu;
+  const fallbackDesc = typeof c?.menuText === "string" ? c.menuText.trim() : "";
+  if (m && typeof m === "object") {
+    const desc = typeof m.description === "string" ? m.description.trim() : fallbackDesc;
+    if ((m.type === "images" || Array.isArray(m.images)) && Array.isArray(m.images)) {
+      const imgs = m.images.filter(x => typeof x === "string" && x.trim());
+      if (imgs.length) return { type: "images", images: imgs, description: desc };
+    }
+    if (typeof m.url === "string" && m.url.trim()) {
+      return { type: m.type === "pdf" ? "pdf" : "link", url: m.url.trim(), description: desc };
+    }
+    const txt = (typeof m.text === "string" && m.text.trim()) || desc;
+    if (txt) return { type: "text", text: txt };
+    return null;
+  }
+  if (typeof m === "string" && m.trim()) {
+    const val = m.trim();
+    if (/^https?:\/\//i.test(val)) return { type: "link", url: val, description: fallbackDesc };
+    return { type: "text", text: val };
+  }
+  if (fallbackDesc) return { type: "text", text: fallbackDesc };
+  return null;
 }
 
 function cafeDetailsHtml(c, list, slug) {
@@ -553,16 +578,29 @@ function cafeDetailsHtml(c, list, slug) {
   if (c.methods) {
     extraFields.push('<div class="detail-field"><span>' + svgIcon(UI.funnel, 14) + "Приготовление</span><p>" + esc(c.methods) + "</p></div>");
   }
-  if (c.menuText || c.menu) {
-    const menuUrl = c.menu && /^https?:\/\//i.test(c.menu) ? c.menu : "";
-    extraFields.push(
-      '<div class="detail-field"><span>' + svgIcon(UI.book, 14) + "Меню</span>" +
-      (c.menuText ? "<p>" + esc(c.menuText) + "</p>" : "") +
-      (menuUrl
-        ? '<p style="margin-top:6px"><a class="detail-link" href="' + esc(menuUrl) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.arrowUpRight, 15) + "Открыть меню</a></p>"
-        : (!c.menuText && c.menu ? "<p>" + esc(c.menu) + "</p>" : "")) +
-      "</div>"
-    );
+  const normalizedMenu = normalizeMenu(c);
+  if (normalizedMenu) {
+    if (normalizedMenu.type === "images") {
+      extraFields.push(
+        '<div class="detail-field"><span>' + svgIcon(UI.book, 14) + "Меню</span>" +
+        (normalizedMenu.description ? "<p>" + esc(normalizedMenu.description) + "</p>" : "") +
+        '<div style="margin-top:8px"><button type="button" class="menu-button" data-open-menu="1">' + svgIcon(UI.book, 16) + "Меню</button></div>" +
+        "</div>"
+      );
+    } else if (normalizedMenu.type === "link" || normalizedMenu.type === "pdf") {
+      const href = /^https?:\/\//i.test(normalizedMenu.url) ? normalizedMenu.url : asset(normalizedMenu.url);
+      const label = normalizedMenu.type === "pdf" ? "Меню (PDF)" : "Меню";
+      extraFields.push(
+        '<div class="detail-field"><span>' + svgIcon(UI.book, 14) + "Меню</span>" +
+        (normalizedMenu.description ? "<p>" + esc(normalizedMenu.description) + "</p>" : "") +
+        '<div style="margin-top:8px"><a class="menu-button" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.book, 16) + label + svgIcon(UI.arrowUpRight, 15) + "</a></div>" +
+        "</div>"
+      );
+    } else if (normalizedMenu.text) {
+      extraFields.push(
+        '<div class="detail-field"><span>' + svgIcon(UI.book, 14) + "Меню</span><p>" + esc(normalizedMenu.text) + "</p></div>"
+      );
+    }
   }
   if (Array.isArray(c.videoReviews) && c.videoReviews.length) {
     const links = c.videoReviews
@@ -584,7 +622,7 @@ function cafeDetailsHtml(c, list, slug) {
         gallery +
         '<div class="cafe-detail-info">' +
           '<div class="detail-heading">' +
-            '<h2>' + esc(c.name || "Кофейня") + (c.isNewEnabled ? ' <span class="new-badge">Новое</span>' : "") + "</h2>" +
+            '<h2>' + esc(c.name || "Кофейня") + (c.isNewEnabled ? ' <span class="cafe-new-badge">НОВАЯ</span>' : "") + "</h2>" +
             '<div class="detail-head-actions">' +
               '<button class="detail-close" type="button" aria-label="Закрыть">' + svgIcon(UI.x, 22) + "</button>" +
             "</div>" +
@@ -1494,6 +1532,20 @@ async function render() {
           '<button type="button" class="lightbox-close" aria-label="Закрыть фото">' + svgIcon(UI.x, 22, 2) + "</button>" +
           '<img id="lightbox-img" alt=""/>' +
         "</dialog>" +
+        '<dialog id="menu-dialog" class="menu-dialog" aria-label="Меню кофейни">' +
+          '<div class="menu-heading">' +
+            '<div><h2 id="menu-dialog-title">Меню</h2><p id="menu-dialog-subtitle" class="menu-subtitle"></p></div>' +
+            '<button type="button" class="menu-close" aria-label="Закрыть меню">' + svgIcon(UI.x, 20, 2) + "</button>" +
+          "</div>" +
+          '<div class="menu-toolbar">' +
+            '<button type="button" class="menu-nav-btn" id="menu-prev" aria-label="Предыдущая страница">' + svgIcon(UI.left, 18, 2) + "</button>" +
+            '<span class="menu-counter" id="menu-counter">1 / 1</span>' +
+            '<button type="button" class="menu-nav-btn" id="menu-next" aria-label="Следующая страница">' + svgIcon(UI.right, 18, 2) + "</button>" +
+            '<button type="button" class="menu-zoom-btn" id="menu-zoom" aria-pressed="false">' + svgIcon(UI.maximize, 16, 2) + "<span>Увеличить</span></button>" +
+            '<a class="detail-link menu-orig-link" id="menu-orig" href="#" target="_blank" rel="noopener noreferrer">Оригинал ' + svgIcon(UI.arrowUpRight, 14, 2) + "</a>" +
+          "</div>" +
+          '<div class="menu-image" id="menu-image-wrap"><img id="menu-dialog-img" alt="Меню"/></div>' +
+        "</dialog>" +
       "</div>";
 
     bindNavEvents();
@@ -1503,6 +1555,16 @@ async function render() {
     const dialog = document.getElementById("cafe-dialog");
     const lightbox = document.getElementById("photo-lightbox");
     const lightboxImg = document.getElementById("lightbox-img");
+    const menuDialog = document.getElementById("menu-dialog");
+    const menuTitle = document.getElementById("menu-dialog-title");
+    const menuSubtitle = document.getElementById("menu-dialog-subtitle");
+    const menuPrev = document.getElementById("menu-prev");
+    const menuNext = document.getElementById("menu-next");
+    const menuCounter = document.getElementById("menu-counter");
+    const menuZoom = document.getElementById("menu-zoom");
+    const menuOrig = document.getElementById("menu-orig");
+    const menuImageWrap = document.getElementById("menu-image-wrap");
+    const menuDialogImg = document.getElementById("menu-dialog-img");
     const input = document.getElementById("search");
     const resultCount = document.getElementById("result-count");
     const mobileSheet = document.getElementById("mobile-features");
@@ -1517,7 +1579,49 @@ async function render() {
     const activeTags = new Set();
     let slides = [];
     let slide = 0;
+    let activeCafe = null;
+    let menuImages = [];
+    let menuSlide = 0;
     let lastFilteredCount = list.length;
+
+    function showMenuSlide(n) {
+      if (!menuImages.length || !menuDialogImg) return;
+      menuSlide = (n + menuImages.length) % menuImages.length;
+      const raw = menuImages[menuSlide];
+      const src = /^https?:\/\//i.test(raw) ? raw : asset(raw);
+      menuDialogImg.src = src;
+      menuDialogImg.alt = "Меню — " + (activeCafe?.name || "Кофейня") + " (" + (menuSlide + 1) + " / " + menuImages.length + ")";
+      if (menuCounter) menuCounter.textContent = (menuSlide + 1) + " / " + menuImages.length;
+      if (menuOrig) menuOrig.href = src;
+      const multi = menuImages.length > 1;
+      if (menuPrev) menuPrev.hidden = !multi;
+      if (menuNext) menuNext.hidden = !multi;
+      if (menuCounter) menuCounter.hidden = !multi;
+      if (menuImageWrap) {
+        menuImageWrap.classList.remove("is-zoomed");
+        menuImageWrap.scrollTop = 0;
+        menuImageWrap.scrollLeft = 0;
+      }
+      if (menuZoom) {
+        menuZoom.setAttribute("aria-pressed", "false");
+        const sp = menuZoom.querySelector("span");
+        if (sp) sp.textContent = "Увеличить";
+      }
+    }
+
+    function openMenuModal() {
+      const m = normalizeMenu(activeCafe);
+      if (!m || m.type !== "images" || !m.images.length || !menuDialog) return;
+      menuImages = m.images;
+      menuSlide = 0;
+      if (menuTitle) menuTitle.textContent = "Меню · " + (activeCafe?.name || "Кофейня");
+      if (menuSubtitle) {
+        menuSubtitle.textContent = m.description || "";
+        menuSubtitle.hidden = !m.description;
+      }
+      showMenuSlide(0);
+      if (!menuDialog.open) menuDialog.showModal();
+    }
 
     function showSlide(n) {
       if (!slides.length) return;
@@ -1534,6 +1638,7 @@ async function render() {
     function openCard(i, pushUrl = true) {
       const cafe = list[i];
       if (!cafe) return;
+      activeCafe = cafe;
       slides = (Array.isArray(cafe.photos) ? cafe.photos : [])
         .map(p => (typeof p === "string" ? p : p?.url || p?.src))
         .filter(Boolean);
@@ -1688,6 +1793,10 @@ async function render() {
       if (e.target === dialog || e.target.closest(".detail-close")) { dialog.close(); return; }
       if (e.target.closest(".car-prev")) { showSlide(slide - 1); return; }
       if (e.target.closest(".car-next")) { showSlide(slide + 1); return; }
+      if (e.target.closest("[data-open-menu]")) {
+        openMenuModal();
+        return;
+      }
       if (e.target.closest(".car-fullscreen") || e.target.closest(".car-main")) {
         if (slides.length && lightbox && lightboxImg) {
           lightboxImg.src = asset(slides[slide]);
@@ -1733,6 +1842,28 @@ async function render() {
       if (e.target === lightbox || e.target.closest(".lightbox-close")) lightbox.close();
     });
     lightbox?.addEventListener("close", () => lightboxImg?.removeAttribute("src"));
+
+    menuDialog?.addEventListener("click", e => {
+      if (e.target === menuDialog || e.target.closest(".menu-close")) { menuDialog.close(); return; }
+      if (e.target.closest("#menu-prev")) { showMenuSlide(menuSlide - 1); return; }
+      if (e.target.closest("#menu-next")) { showMenuSlide(menuSlide + 1); return; }
+      if (e.target.closest("#menu-zoom") || e.target === menuDialogImg) {
+        const zoomed = menuImageWrap?.classList.toggle("is-zoomed");
+        if (menuZoom) {
+          menuZoom.setAttribute("aria-pressed", String(!!zoomed));
+          const sp = menuZoom.querySelector("span");
+          if (sp) sp.textContent = zoomed ? "Обычный размер" : "Увеличить";
+        }
+      }
+    });
+    menuDialog?.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft") showMenuSlide(menuSlide - 1);
+      if (e.key === "ArrowRight") showMenuSlide(menuSlide + 1);
+    });
+    menuDialog?.addEventListener("close", () => {
+      menuDialogImg?.removeAttribute("src");
+      menuImageWrap?.classList.remove("is-zoomed");
+    });
 
     dialog.addEventListener("keydown", e => {
       if (e.key === "ArrowLeft") showSlide(slide - 1);

@@ -45,7 +45,7 @@
   .discovery-features .feature-row {
     flex-direction: column !important;
     flex-wrap: nowrap !important;
-    gap: 5px !important;
+    gap: 8px !important;
   }
 }
 .discovery-features .feature-row .feature-group {
@@ -58,8 +58,8 @@
 .discovery-features .feature-row button {
   white-space: nowrap !important;
   flex: 0 0 auto !important;
-  height: 40px !important;
-  min-height: 40px !important;
+  height: 37px !important;
+  min-height: 37px !important;
   padding: 0 12px !important;
   font-size: 13px !important;
 }
@@ -467,3 +467,29 @@
 .navigation-toggle .icon-close { display: none; }
 .navigation-toggle.is-open .icon-menu { display: none; }
 .navigation-toggle.is-open .icon-close { display: block; }
+
+/* Menu modal toolbar polish */
+.menu-subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.menu-toolbar .menu-nav-btn,
+.menu-toolbar .menu-zoom-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+  min-height: 38px;
+  cursor: pointer;
+}
+.menu-toolbar .menu-nav-btn { min-width: 38px; padding: 6px 10px; justify-content: center; }
+.menu-toolbar .menu-nav-btn:hover,
+.menu-toolbar .menu-zoom-btn:hover { border-color: var(--accent); color: var(--accent); }
+.menu-toolbar .menu-counter { font-size: 13px; font-weight: 600; color: var(--muted); padding: 0 4px; }
+.menu-toolbar .menu-orig-link { margin-left: auto; }
+.menu-image img { cursor: zoom-in; border-radius: 8px; }
+.menu-image.is-zoomed img { cursor: zoom-out; }
+.menu-button { cursor: pointer; text-decoration: none; }
