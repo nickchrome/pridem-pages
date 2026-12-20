@@ -178,7 +178,9 @@ const UI = {
   bean: '<ellipse cx="12" cy="12" rx="6.5" ry="9" transform="rotate(-25 12 12)"/><path d="M8.8 5.2c1.2 2.4 1.6 4.6 3.2 6.8 1.6 2.2 2 4.4 3.2 6.8"/>',
   // Distinct pour-over / funnel icon for ПРИГОТОВЛЕНИЕ
   funnel: '<path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/>',
-  book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>',
+  book: '<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/>',
+  zoomIn: '<circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/>',
+  zoomOut: '<circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="8" x2="14" y1="11" y2="11"/>',
   play: '<polygon points="6 3 20 12 6 21 6 3"/>',
   maximize: '<path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/>'
 };
@@ -265,6 +267,15 @@ function contactLinksHtml(c, mapLink) {
   }
   if (mapLink) {
     btns.push('<a class="detail-link" href="' + esc(mapLink) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.pin, 16) + "Яндекс Карты</a>");
+  }
+  const nm = normalizeMenu(c);
+  if (nm) {
+    if (nm.type === "images") {
+      btns.push('<button type="button" class="menu-button" data-open-menu="1">' + svgIcon(UI.book, 17, 2) + "Меню</button>");
+    } else if (nm.type === "link" || nm.type === "pdf") {
+      const href = /^https?:\/\//i.test(nm.url) ? nm.url : asset(nm.url);
+      btns.push('<a class="menu-button" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.book, 17, 2) + "Меню</a>");
+    }
   }
   return btns.join("");
 }
@@ -579,28 +590,10 @@ function cafeDetailsHtml(c, list, slug) {
     extraFields.push('<div class="detail-field"><span>' + svgIcon(UI.funnel, 14) + "Приготовление</span><p>" + esc(c.methods) + "</p></div>");
   }
   const normalizedMenu = normalizeMenu(c);
-  if (normalizedMenu) {
-    if (normalizedMenu.type === "images") {
-      extraFields.push(
-        '<div class="detail-field"><span>' + svgIcon(UI.book, 14) + "Меню</span>" +
-        (normalizedMenu.description ? "<p>" + esc(normalizedMenu.description) + "</p>" : "") +
-        '<div style="margin-top:8px"><button type="button" class="menu-button" data-open-menu="1">' + svgIcon(UI.book, 16) + "Меню</button></div>" +
-        "</div>"
-      );
-    } else if (normalizedMenu.type === "link" || normalizedMenu.type === "pdf") {
-      const href = /^https?:\/\//i.test(normalizedMenu.url) ? normalizedMenu.url : asset(normalizedMenu.url);
-      const label = normalizedMenu.type === "pdf" ? "Меню (PDF)" : "Меню";
-      extraFields.push(
-        '<div class="detail-field"><span>' + svgIcon(UI.book, 14) + "Меню</span>" +
-        (normalizedMenu.description ? "<p>" + esc(normalizedMenu.description) + "</p>" : "") +
-        '<div style="margin-top:8px"><a class="menu-button" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.book, 16) + label + svgIcon(UI.arrowUpRight, 15) + "</a></div>" +
-        "</div>"
-      );
-    } else if (normalizedMenu.text) {
-      extraFields.push(
-        '<div class="detail-field"><span>' + svgIcon(UI.book, 14) + "Меню</span><p>" + esc(normalizedMenu.text) + "</p></div>"
-      );
-    }
+  if (normalizedMenu && normalizedMenu.type === "text" && normalizedMenu.text) {
+    extraFields.push(
+      '<div class="detail-field"><span>' + svgIcon(UI.book, 14) + "Меню</span><p>" + esc(normalizedMenu.text) + "</p></div>"
+    );
   }
   if (Array.isArray(c.videoReviews) && c.videoReviews.length) {
     const links = c.videoReviews
@@ -1532,17 +1525,18 @@ async function render() {
           '<button type="button" class="lightbox-close" aria-label="Закрыть фото">' + svgIcon(UI.x, 22, 2) + "</button>" +
           '<img id="lightbox-img" alt=""/>' +
         "</dialog>" +
-        '<dialog id="menu-dialog" class="menu-dialog" aria-label="Меню кофейни">' +
+        '<dialog id="menu-dialog" class="menu-dialog" aria-label="Меню">' +
           '<div class="menu-heading">' +
-            '<div><h2 id="menu-dialog-title">Меню</h2><p id="menu-dialog-subtitle" class="menu-subtitle"></p></div>' +
-            '<button type="button" class="menu-close" aria-label="Закрыть меню">' + svgIcon(UI.x, 20, 2) + "</button>" +
+            '<h2 id="menu-dialog-title">Меню</h2>' +
+            '<button type="button" class="menu-close" aria-label="Закрыть меню">' + svgIcon(UI.x, 17, 1.6) + "</button>" +
           "</div>" +
+          '<p id="menu-dialog-subtitle" class="menu-desc"></p>' +
           '<div class="menu-toolbar">' +
-            '<button type="button" class="menu-nav-btn" id="menu-prev" aria-label="Предыдущая страница">' + svgIcon(UI.left, 18, 2) + "</button>" +
-            '<span class="menu-counter" id="menu-counter">1 / 1</span>' +
-            '<button type="button" class="menu-nav-btn" id="menu-next" aria-label="Следующая страница">' + svgIcon(UI.right, 18, 2) + "</button>" +
-            '<button type="button" class="menu-zoom-btn" id="menu-zoom" aria-pressed="false">' + svgIcon(UI.maximize, 16, 2) + "<span>Увеличить</span></button>" +
-            '<a class="detail-link menu-orig-link" id="menu-orig" href="#" target="_blank" rel="noopener noreferrer">Оригинал ' + svgIcon(UI.arrowUpRight, 14, 2) + "</a>" +
+            '<button type="button" id="menu-prev" aria-label="Предыдущая страница меню">' + svgIcon(UI.left, 24, 2) + "</button>" +
+            '<span id="menu-counter">1 / 1</span>' +
+            '<button type="button" id="menu-next" aria-label="Следующая страница меню">' + svgIcon(UI.right, 24, 2) + "</button>" +
+            '<button type="button" id="menu-zoom" aria-label="Увеличить меню" aria-pressed="false">' + svgIcon(UI.zoomIn, 24, 2) + "</button>" +
+            '<a id="menu-orig" href="#" target="_blank" rel="noopener noreferrer">Оригинал ↗</a>' +
           "</div>" +
           '<div class="menu-image" id="menu-image-wrap"><img id="menu-dialog-img" alt="Меню"/></div>' +
         "</dialog>" +
@@ -1604,8 +1598,8 @@ async function render() {
       }
       if (menuZoom) {
         menuZoom.setAttribute("aria-pressed", "false");
-        const sp = menuZoom.querySelector("span");
-        if (sp) sp.textContent = "Увеличить";
+        menuZoom.setAttribute("aria-label", "Увеличить меню");
+        menuZoom.innerHTML = svgIcon(UI.zoomIn, 24, 2);
       }
     }
 
@@ -1614,7 +1608,9 @@ async function render() {
       if (!m || m.type !== "images" || !m.images.length || !menuDialog) return;
       menuImages = m.images;
       menuSlide = 0;
-      if (menuTitle) menuTitle.textContent = "Меню · " + (activeCafe?.name || "Кофейня");
+      const cafeLabel = activeCafe?.name || "Кофейня";
+      menuDialog.setAttribute("aria-label", "Меню: " + cafeLabel);
+      if (menuTitle) menuTitle.textContent = "Меню · " + cafeLabel;
       if (menuSubtitle) {
         menuSubtitle.textContent = m.description || "";
         menuSubtitle.hidden = !m.description;
@@ -1851,8 +1847,8 @@ async function render() {
         const zoomed = menuImageWrap?.classList.toggle("is-zoomed");
         if (menuZoom) {
           menuZoom.setAttribute("aria-pressed", String(!!zoomed));
-          const sp = menuZoom.querySelector("span");
-          if (sp) sp.textContent = zoomed ? "Обычный размер" : "Увеличить";
+          menuZoom.setAttribute("aria-label", zoomed ? "Уменьшить меню" : "Увеличить меню");
+          menuZoom.innerHTML = svgIcon(zoomed ? UI.zoomOut : UI.zoomIn, 24, 2);
         }
       }
     });

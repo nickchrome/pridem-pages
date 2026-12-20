@@ -468,28 +468,83 @@
 .navigation-toggle.is-open .icon-menu { display: none; }
 .navigation-toggle.is-open .icon-close { display: block; }
 
-/* Menu modal toolbar polish */
-.menu-subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
-.menu-toolbar .menu-nav-btn,
-.menu-toolbar .menu-zoom-btn {
+/* Menu button & modal exact parity with reference */
+.detail-contacts-wrap .menu-button {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 6px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #fff;
-  color: var(--ink);
-  font-size: 13px;
+  min-height: 44px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
   font-weight: 500;
-  padding: 6px 12px;
-  min-height: 38px;
+  line-height: 1.4;
+  text-decoration: none;
   cursor: pointer;
 }
-.menu-toolbar .menu-nav-btn { min-width: 38px; padding: 6px 10px; justify-content: center; }
-.menu-toolbar .menu-nav-btn:hover,
-.menu-toolbar .menu-zoom-btn:hover { border-color: var(--accent); color: var(--accent); }
-.menu-toolbar .menu-counter { font-size: 13px; font-weight: 600; color: var(--muted); padding: 0 4px; }
-.menu-toolbar .menu-orig-link { margin-left: auto; }
-.menu-image img { cursor: zoom-in; border-radius: 8px; }
+.detail-contacts-wrap .menu-button:hover {
+  background: var(--yellow);
+  color: var(--accent);
+}
+.detail-contacts-wrap .menu-button svg {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+}
+.menu-dialog {
+  font-size: 13px;
+}
+.menu-dialog .menu-heading h2 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 25px;
+  color: var(--ink);
+}
+.menu-dialog .menu-desc {
+  margin: 13px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.menu-dialog .menu-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 12px 0;
+}
+.menu-dialog .menu-toolbar button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.menu-dialog .menu-toolbar button:hover {
+  border-color: var(--accent);
+  background: var(--yellow);
+  color: var(--accent);
+}
+.menu-dialog .menu-toolbar a {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 400;
+  text-decoration: none;
+}
+.menu-dialog .menu-toolbar a:hover {
+  text-decoration: underline;
+}
+.menu-image img { cursor: zoom-in; }
 .menu-image.is-zoomed img { cursor: zoom-out; }
-.menu-button { cursor: pointer; text-decoration: none; }
