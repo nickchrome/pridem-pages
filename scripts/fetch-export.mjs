@@ -44,10 +44,23 @@ for (const city of index.cities) {
     }
     allAssets.add(path);
   }
-  // Ensure artwork monument & marker paths are included if relative
+  // Ensure artwork monument, marker & shop menu media paths are included if relative
   for (const extra of [snap.artwork?.monument, snap.artwork?.marker]) {
     if (typeof extra === "string" && extra.startsWith("/") && !extra.includes("..")) {
       allAssets.add(extra);
+    }
+  }
+  for (const shop of snap.catalog?.shops || []) {
+    const m = shop?.menu;
+    if (m && typeof m === "object") {
+      if (Array.isArray(m.images)) {
+        for (const img of m.images) {
+          if (typeof img === "string" && img.startsWith("/") && !img.includes("..")) allAssets.add(img);
+        }
+      }
+      if (typeof m.url === "string" && m.url.startsWith("/") && !m.url.includes("..")) {
+        allAssets.add(m.url);
+      }
     }
   }
   console.log(city.slug + ": " + cafeCount + " cafes, " + snap.assets.length + " assets");
