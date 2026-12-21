@@ -570,7 +570,7 @@ function cafeDetailsHtml(c, list, slug) {
         "</div>" +
         (photos.length > 1
           ? '<div class="thumbs">' +
-              photos.map((p, i) => '<button type="button" class="thumb' + (i === 0 ? " on" : "") + '" data-slide="' + i + '"><img src="' + esc(asset(p)) + '" alt=""></button>').join("") +
+              photos.map((p, i) => '<button type="button" class="thumb' + (i === 0 ? " on" : "") + '" data-slide="' + i + '"><img src="' + esc(asset(p)) + '" alt="" loading="eager" decoding="async"></button>').join("") +
             "</div>"
           : "") +
       "</div>"
@@ -617,33 +617,35 @@ function cafeDetailsHtml(c, list, slug) {
     }
   }
 
+  const leftMeta =
+    '<div class="detail-media-meta">' +
+      (c.address ? '<p class="detail-address">' + esc(c.address) + "</p>" : "") +
+      (c.entranceInfo ? '<p class="detail-entrance">' + esc(c.entranceInfo) + "</p>" : "") +
+      '<div class="detail-top-actions">' +
+        (routeUrl ? '<a class="detail-route" href="' + esc(routeUrl) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.feet, 16) + "Построить маршрут</a>" : "") +
+        (Number.isFinite(c.lat) && Number.isFinite(c.lon)
+          ? '<button type="button" class="copy-coords" data-coords="' + esc(c.lat + ", " + c.lon) + '">' + svgIcon(UI.copy, 14) + "Скопировать координаты</button>"
+          : "") +
+      "</div>" +
+    "</div>";
+
   return (
     '<div class="cafe-detail-content">' +
+      '<div class="detail-title-row">' +
+        '<h2>' + esc(c.name || "Кофейня") + (isCafeNew(c) ? ' <span class="cafe-new-badge">НОВАЯ</span>' : "") + "</h2>" +
+        '<button class="detail-close" type="button" aria-label="Закрыть">' + svgIcon(UI.x, 18, 1.6) + "</button>" +
+      "</div>" +
       '<div class="cafe-detail-grid' + (photos.length ? " has-photos" : "") + '">' +
-        gallery +
+        '<div class="cafe-detail-left">' + leftMeta + gallery + "</div>" +
         '<div class="cafe-detail-info">' +
-          '<div class="detail-heading">' +
-            '<h2>' + esc(c.name || "Кофейня") + (c.isNewEnabled ? ' <span class="cafe-new-badge">НОВАЯ</span>' : "") + "</h2>" +
-            '<div class="detail-head-actions">' +
-              '<button class="detail-close" type="button" aria-label="Закрыть">' + svgIcon(UI.x, 22) + "</button>" +
-            "</div>" +
-          "</div>" +
-          (c.address ? '<p class="detail-address">' + esc(c.address) + "</p>" : "") +
-          (c.entranceInfo ? '<p class="detail-entrance">' + esc(c.entranceInfo) + "</p>" : "") +
-          '<div class="detail-top-actions">' +
-            (routeUrl ? '<a class="detail-route" href="' + esc(routeUrl) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.feet, 16) + "Построить маршрут</a>" : "") +
-            (Number.isFinite(c.lat) && Number.isFinite(c.lon)
-              ? '<button type="button" class="copy-coords" data-coords="' + esc(c.lat + ", " + c.lon) + '">' + svgIcon(UI.copy, 14) + "Скопировать координаты</button>"
-              : "") +
-          "</div>" +
           (c.description ? '<p class="detail-description">' + esc(c.description) + "</p>" : "") +
           branches +
           (tags.length ? '<div class="detail-features">' + tags.map(t => '<span class="tag">' + featureIcon(t) + esc(labelFeature(t)) + "</span>").join("") + "</div>" : "") +
           extraFields.join("") +
           '<div class="detail-contacts-wrap">' + contactLinksHtml(c, mapLink) + "</div>" +
           '<div class="detail-footer-meta">' +
-            '<button type="button" class="copy-link" data-share-url="' + esc(shareUrl) + '">' + svgIcon(UI.link, 14) + "Скопировать ссылку</button>" +
-            (c.updated ? "<span>Обновлено " + esc(formatRuDate(c.updated)) + "</span>" : "") +
+            '<button type="button" class="copy-link" data-share-url="' + esc(shareUrl) + '">' + svgIcon(UI.link, 14) + "Скопировать ссылку" + "</button>" +
+            (c.updated ? '<span class="detail-updated">Обновлено ' + esc(formatRuDate(c.updated)) + "</span>" : "") +
           "</div>" +
         "</div>" +
       "</div>" +
