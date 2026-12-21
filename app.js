@@ -648,7 +648,7 @@ function cafeDetailsHtml(c, list, slug) {
           extraFields.join("") +
           '<div class="detail-contacts-wrap">' + contactLinksHtml(c, mapLink) + "</div>" +
           '<div class="detail-footer-meta">' +
-            '<button type="button" class="copy-link" data-share-url="' + esc(shareUrl) + '">' + svgIcon(UI.link, 14) + "Скопировать ссылку" + "</button>" +
+            '<button type="button" class="copy-link" data-share-url="' + esc(shareUrl) + '">' + svgIcon(UI.link, 14) + "Скопировать ссылку</button>" +
             (c.updated ? '<span class="detail-updated">Обновлено ' + esc(formatRuDate(c.updated)) + "</span>" : "") +
           "</div>" +
         "</div>" +
@@ -1373,7 +1373,7 @@ function renderJournal(data, slug, extra) {
           sourcesHtml +
           '<div class="news-bottom">' +
             '<a class="news-return" href="' + esc(new URL(slug + "/news/", ROOT).href) + '">← К журналу</a>' +
-            '<div class="journal-share"><button type="button" id="journal-share-btn">' + svgIcon(UI.share, 15, 1.7) + "Поделиться" + '</button><span class="journal-share-status" id="journal-share-status" role="status"></span></div>' +
+            '<div class="journal-share"><button type="button" id="journal-share-btn">' + svgIcon(UI.share, 15, 1.7) + 'Поделиться</button><span class="journal-share-status" id="journal-share-status" role="status"></span></div>' +
           "</div>" +
           relatedHtml +
         "</article>" +
