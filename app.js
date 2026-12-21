@@ -1328,17 +1328,36 @@ function renderJournal(data, slug, extra) {
         return "<p>" + renderRuns(b.runs) + "</p>";
       })
       .join("");
+    const noteText = art.note || (slug === "krasnodar" && String(art.date || "").startsWith("2026-11")
+      ? "Материал о событиях и меню октября — ноября 2026 года. Наличие сезонных напитков и цены могут измениться."
+      : "");
+    const noteHtml = noteText ? '<p class="news-note">' + esc(noteText) + "</p>" : "";
     const sourcesHtml = Array.isArray(art.sources) && art.sources.length
-      ? '<div class="news-sources"><h3>Источники</h3><ul>' +
-          art.sources.map(s => '<li>' + (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title || s.url) + "</a>" : esc(s.title || "")) + "</li>").join("") +
-        "</ul></div>"
+      ? '<section class="news-sources"><h2>Источники</h2><ul role="list">' +
+          art.sources.map(s => '<li>' + (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title || s.url) + " " + svgIcon(UI.externalLink, 12, 2) + "</a>" : esc(s.title || "")) + "</li>").join("") +
+        "</ul></section>"
+      : "";
+    const related = articles.filter(a => a.slug !== art.slug).slice(0, 2);
+    const relatedHtml = related.length
+      ? '<section class="news-related"><h2>Читайте также</h2><div class="news-grid">' +
+          related.map(r =>
+            '<article class="news-card news-card-compact">' +
+              '<a href="' + esc(new URL(slug + "/news/" + encodeURIComponent(r.slug) + "/", ROOT).href) + '">' +
+                articleCoverHtml(r, cityName, false) +
+                '<div class="news-card-copy">' +
+                  (r.date ? '<div class="news-meta"><time datetime="' + esc(r.date) + '">' + esc(formatRuDate(r.date)) + " г.</time></div>" : "") +
+                  "<h3>" + esc(r.title) + "</h3>" +
+                "</div>" +
+              "</a>" +
+            "</article>"
+          ).join("") +
+        "</div></section>"
       : "";
 
     appRoot.innerHTML =
       '<div data-visual-scope="' + esc(slug) + '" style="--journal-accent:' + esc(accent) + ';min-height:100vh;background:var(--paper)">' +
       cityHeaderHtml(slug, cityName, { page: "news", journal: true }) +
       '<main class="news-main">' +
-        '<a class="news-back" href="' + esc(new URL(slug + "/news/", ROOT).href) + '">← Все материалы журнала</a>' +
         '<article class="news-detail">' +
           '<div class="news-meta">' +
             (art.date ? '<time datetime="' + esc(art.date) + '">' + esc(formatRuDate(art.date)) + " г.</time>" : "") +
@@ -1348,14 +1367,31 @@ function renderJournal(data, slug, extra) {
           "<h1>" + esc(art.title) + "</h1>" +
           (art.description ? '<p class="news-lead">' + esc(art.description) + "</p>" : "") +
           articleCoverHtml(art, cityName, true) +
-          '<div class="news-text">' + blocksHtml + "</div>" +
+          '<div class="news-text">' + blocksHtml + noteHtml + "</div>" +
           sourcesHtml +
+          '<div class="news-bottom">' +
+            '<a class="news-return" href="' + esc(new URL(slug + "/news/", ROOT).href) + '">← К журналу</a>' +
+            '<div class="journal-share"><button type="button" id="journal-share-btn">' + svgIcon(UI.share, 15, 1.7) + "Поделиться" + '</button><span class="journal-share-status" id="journal-share-status" role="status"></span></div>' +
+          "</div>" +
+          relatedHtml +
         "</article>" +
       "</main>" +
       guideFooterHtml({ city: cityName }) +
       "</div>";
 
     bindNavEvents();
+    const shareBtn = document.getElementById("journal-share-btn");
+    const shareStatus = document.getElementById("journal-share-status");
+    shareBtn?.addEventListener("click", () => {
+      const done = () => { if (shareStatus) shareStatus.textContent = "Ссылка скопирована"; };
+      if (navigator.share) {
+        navigator.share({ title: art.title || "Журнал «Придём»", url: location.href }).catch(() => {});
+      } else if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(location.href).then(done).catch(done);
+      } else {
+        done();
+      }
+    });
     return;
   }
 
@@ -1372,7 +1408,7 @@ function renderJournal(data, slug, extra) {
                 '<a href="' + esc(new URL(slug + "/news/" + encodeURIComponent(art.slug) + "/", ROOT).href) + '">' +
                   articleCoverHtml(art, cityName, false) +
                   '<div class="news-card-body">' +
-                    (art.date ? '<time datetime="' + esc(art.date) + '">' + esc(formatRuDate(art.date)) + "</time>" : "") +
+                    (art.date ? '<div class="news-meta"><time datetime="' + esc(art.date) + '">' + esc(formatRuDate(art.date)) + " г.</time></div>" : "") +
                     "<h2>" + esc(art.title) + "</h2>" +
                     (art.description ? "<p>" + esc(art.description) + "</p>" : "") +
                   "</div>" +
