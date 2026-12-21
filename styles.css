@@ -549,7 +549,6 @@
 .menu-image img { cursor: zoom-in; }
 .menu-image.is-zoomed img { cursor: zoom-out; }
 
-
 /* Unified parity patch: cards, 1248px detail modal, menu gap, journal article */
 .coffee-info { display: flex; flex-direction: column; flex: 1; }
 .coffee-info .card-actions { margin-top: auto; }
