@@ -525,7 +525,7 @@
   padding: 8px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: transparent;
+  background: #fff;
   color: var(--ink);
   cursor: pointer;
 }
@@ -548,3 +548,173 @@
 }
 .menu-image img { cursor: zoom-in; }
 .menu-image.is-zoomed img { cursor: zoom-out; }
+
+/* Unified parity patch: cards, 1248px detail modal, menu gap, journal article */
+.coffee-info { display: flex; flex-direction: column; flex: 1; }
+.coffee-info .card-actions { margin-top: auto; }
+
+.detail-contacts-wrap { gap: 6px !important; }
+
+.cafe-dialog {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: none;
+}
+@media (min-width: 820px) {
+  .cafe-dialog {
+    width: min(1248px, calc(100% - 32px));
+  }
+  .cafe-detail-content {
+    padding: 0;
+  }
+  .detail-title-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px 10px 32px;
+    border-bottom: 1px solid var(--line);
+  }
+  .cafe-detail-grid.has-photos {
+    grid-template-columns: minmax(0, 553fr) minmax(0, 599fr);
+    gap: 32px;
+    padding: 16px 32px 32px;
+    align-items: start;
+  }
+  .cafe-detail-grid:not(.has-photos) {
+    padding: 16px 32px 32px;
+  }
+}
+.detail-title-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 20px;
+}
+.detail-title-row h2 {
+  font-family: var(--font-heading);
+  font-size: 20.7px;
+  font-weight: 600;
+  line-height: 25.25px;
+  margin: 0;
+  letter-spacing: -.02em;
+}
+.detail-title-row .detail-close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+}
+.detail-media-meta { margin-bottom: 12px; }
+.detail-route {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--paper);
+}
+.detail-footer-meta .copy-link {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 500;
+  min-height: 44px;
+}
+.detail-footer-meta .detail-updated {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* Journal article parity: note callout, 720px sources, bottom return/share, related */
+.news-note {
+  max-width: 720px;
+  margin: 24px 0 0;
+  padding: 14px 18px;
+  border-left: 3px solid var(--journal-accent, var(--accent));
+  background: color-mix(in srgb, var(--journal-accent, var(--accent)) 10%, var(--paper));
+  border-radius: 0 8px 8px 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.news-sources {
+  max-width: 720px;
+  margin-top: 28px;
+}
+.news-sources h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+.news-sources ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.news-sources a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.news-sources a:hover { color: var(--accent); }
+.news-bottom {
+  max-width: 720px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 28px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.journal-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.journal-share button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.journal-share button:hover {
+  border-color: var(--accent);
+  background: var(--yellow);
+}
+.journal-share-status {
+  font-size: 12px;
+  color: var(--muted);
+}
+.news-related {
+  max-width: 720px;
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.news-related > h2 {
+  font-size: 22px;
+  margin: 0 0 18px;
+}
+.news-related .news-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
