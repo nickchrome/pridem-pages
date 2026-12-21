@@ -75,7 +75,7 @@ function formatRuDate(iso) {
   try {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return iso;
-    return d.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }).replace(/\s*г\.$/, "");
+    return d.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).replace(/\s*г\.$/, "");
   } catch {
     return iso;
   }
@@ -101,12 +101,20 @@ function formatGroupedHours(raw) {
       groups.push({ start: item.day, end: item.day, time: item.time, count: 1 });
     }
   }
-  if (groups.length === 1 && groups[0].count >= 7) {
-    return "Ежедневно — " + groups[0].time;
-  }
+  if (groups.length === 1 && groups[0].count >= 7) return "Ежедневно " + groups[0].time;
   return groups
-    .map(g => (g.count === 1 ? g.start : g.start + " — " + g.end.toLocaleLowerCase("ru")) + " — " + g.time)
+    .map(g => (g.count === 1 ? g.start : g.start + " — " + g.end.toLocaleLowerCase("ru")) + " " + g.time)
     .join("\n");
+}
+
+const NEW_BADGE_DAYS = 30;
+function isCafeNew(c) {
+  if (!c || !c.isNewEnabled) return false;
+  if (c.newBadgeStartedAt) {
+    const started = Date.parse(c.newBadgeStartedAt);
+    if (Number.isFinite(started) && Date.now() - started >= NEW_BADGE_DAYS * 86400000) return false;
+  }
+  return true;
 }
 
 const cafes = d => (d?.catalog?.shops || []).filter(c => c && !c.hidden && !c.demo);
@@ -477,7 +485,7 @@ function cafeCardHtml(c, origIdx, displayNum) {
   const address = c.address || "";
   const tags = tagsOf(c).slice(0, 4);
   const numStr = String(displayNum + 1).padStart(2, "0");
-  const newBadge = c.isNewEnabled ? ' <span class="cafe-new-badge">НОВАЯ</span>' : "";
+  const newBadge = isCafeNew(c) ? ' <span class="cafe-new-badge">НОВАЯ</span>' : "";
 
   return (
     '<article id="' + esc(c.id || "cafe-" + origIdx) + '" class="coffee-card" data-cafe-index="' + origIdx + '">' +
@@ -831,7 +839,7 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
         customMarker,
         slug,
         count: g.items.length,
-        isNew: !!(single && single.c.isNewEnabled),
+        isNew: !!(single && isCafeNew(single.c)),
         title: single ? (single.c.name || "") : ("Заведений: " + g.items.length)
       });
       elPin.addEventListener("click", ev => {
@@ -881,10 +889,10 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
     return items.map(({ c, i }) => {
       const mark = new ymaps.Placemark(
         [c.lat, c.lon],
-        { hintContent: c.name || "", cafeIndex: i, isNew: !!c.isNewEnabled },
+        { hintContent: c.name || "", cafeIndex: i, isNew: isCafeNew(c) },
         {
           iconLayout: ymaps.templateLayoutFactory.createClass(
-            buildPinElement({ customMarker, slug, isNew: !!c.isNewEnabled, title: c.name || "" }).outerHTML
+            buildPinElement({ customMarker, slug, isNew: isCafeNew(c), title: c.name || "" }).outerHTML
           ),
           iconShape: { type: "Circle", coordinates: [0, 0], radius: 24 }
         }
