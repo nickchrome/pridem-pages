@@ -1284,18 +1284,18 @@ function articleCoverHtml(art, cityName, showCaption = false) {
   if (art.cover?.src || typeof art.cover === "string") {
     return '<img class="news-cover" src="' + esc(asset(art.cover)) + '" alt="' + esc(art.title || "") + '" loading="lazy"/>';
   }
+  const exactSvg = JOURNAL_COVERS[art.slug] || JOURNAL_COVERS[art.legacyArt];
   const bg = art.legacyColor || "#e5bd79";
-  return (
+  const svgHtml = exactSvg || (
     '<svg class="news-cover" viewBox="0 0 720 320" role="img" aria-label="Редакционная иллюстрация: ' + esc(art.title || "") + '" xmlns="http://www.w3.org/2000/svg">' +
       '<rect width="720" height="320" fill="' + esc(bg) + '"/>' +
       '<circle cx="360" cy="160" r="145" fill="#fff0d6" opacity=".35"/>' +
       '<path d="M40 32h640v256H40z" fill="none" stroke="#563526" opacity=".25"/>' +
       '<text x="54" y="276" fill="#563526" font-size="11" font-weight="600" letter-spacing="2">ПРИДЁМ · ' + esc(cityName.toUpperCase()) + "</text>" +
-    "</svg>" +
-    (showCaption ? '<div class="news-credit">Редакционная иллюстрация, не фотография напитка или заведения.</div>' : "")
+    "</svg>"
   );
+  return svgHtml + (showCaption ? '<div class="news-credit">Редакционная иллюстрация, не фотография напитка или заведения.</div>' : "");
 }
-
 function renderRuns(runs) {
   if (!Array.isArray(runs)) return "";
   return runs
