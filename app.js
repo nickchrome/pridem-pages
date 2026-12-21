@@ -101,7 +101,9 @@ function formatGroupedHours(raw) {
       groups.push({ start: item.day, end: item.day, time: item.time, count: 1 });
     }
   }
-  if (groups.length === 1 && groups[0].count >= 7) return "Ежедневно " + groups[0].time;
+  if (groups.length === 1 && groups[0].count >= 7) {
+    return "Ежедневно " + groups[0].time;
+  }
   return groups
     .map(g => (g.count === 1 ? g.start : g.start + " — " + g.end.toLocaleLowerCase("ru")) + " " + g.time)
     .join("\n");
@@ -1407,7 +1409,7 @@ function renderJournal(data, slug, extra) {
               '<article class="news-card">' +
                 '<a href="' + esc(new URL(slug + "/news/" + encodeURIComponent(art.slug) + "/", ROOT).href) + '">' +
                   articleCoverHtml(art, cityName, false) +
-                  '<div class="news-card-body">' +
+                  '<div class="news-card-copy">' +
                     (art.date ? '<div class="news-meta"><time datetime="' + esc(art.date) + '">' + esc(formatRuDate(art.date)) + " г.</time></div>" : "") +
                     "<h2>" + esc(art.title) + "</h2>" +
                     (art.description ? "<p>" + esc(art.description) + "</p>" : "") +
