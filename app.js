@@ -1430,9 +1430,7 @@ async function render() {
   try {
     const { slug, page, extra } = route();
 
-    // HOME PAGE
-    if (!slug) {
-      const dataUrl = p => {
+    const dataUrl = p => {
       const u = new URL(p, ROOT);
       if (window.__PRIDEM_BUILD_ID__) u.searchParams.set("v", window.__PRIDEM_BUILD_ID__);
       return u;
@@ -1451,7 +1449,10 @@ async function render() {
         }
       }
     };
-    const index = await fetch(dataUrl("data/index.json")).then(r => {
+
+    // HOME PAGE
+    if (!slug) {
+      const index = await fetch(dataUrl("data/index.json")).then(r => {
         if (!r.ok) throw Error("index");
         return r.json();
       });
