@@ -631,6 +631,7 @@ function cafeDetailsHtml(c, list, slug) {
   const leftMeta =
     '<div class="detail-media-meta">' +
       (c.address ? '<p class="detail-address">' + esc(c.address) + "</p>" : "") +
+      (c.entranceInfo ? '<p class="detail-entrance">' + esc(c.entranceInfo) + "</p>" : "") +
       '<div class="detail-top-actions">' +
         (Number.isFinite(c.lat) && Number.isFinite(c.lon)
           ? '<button type="button" class="copy-coords" data-coords="' + esc(c.lat + ", " + c.lon) + '">' + svgIcon(UI.copy, 14) + "Скопировать координаты</button>"
@@ -651,7 +652,6 @@ function cafeDetailsHtml(c, list, slug) {
           (c.description ? '<p class="detail-description">' + esc(c.description) + "</p>" : "") +
           branches +
           (tags.length ? '<div class="detail-features">' + tags.map(t => '<span class="tag">' + featureIcon(t) + esc(labelFeature(t)) + "</span>").join("") + "</div>" : "") +
-          (c.entranceInfo ? '<p class="detail-entrance detail-entrance-right">' + esc(c.entranceInfo) + "</p>" : "") +
           extraFields.join("") +
           '<div class="detail-contacts-wrap">' + contactLinksHtml(c, mapLink) + "</div>" +
           '<div class="detail-footer-meta">' +

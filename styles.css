@@ -1147,3 +1147,20 @@ html, body {
     height: 48px;
   }
 }
+
+/* entrance-under-address-v1 */
+.detail-media-meta .detail-address {
+  margin: 0 0 6px;
+}
+.detail-media-meta .detail-entrance {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 2px 0 10px;
+  padding: 1px 0 1px 10px;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  overflow-wrap: anywhere;
+}
+.detail-media-meta .detail-address + .detail-entrance {
+  margin-top: 4px;
+}
