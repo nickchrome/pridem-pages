@@ -652,6 +652,7 @@ function cafeDetailsHtml(c, list, slug) {
           (c.description ? '<p class="detail-description">' + esc(c.description) + "</p>" : "") +
           branches +
           (tags.length ? '<div class="detail-features">' + tags.map(t => '<span class="tag">' + featureIcon(t) + esc(labelFeature(t)) + "</span>").join("") + "</div>" : "") +
+          (c.entranceInfo ? '<p class="detail-entrance detail-entrance-right">' + esc(c.entranceInfo) + "</p>" : "") +
           extraFields.join("") +
           '<div class="detail-contacts-wrap">' + contactLinksHtml(c, mapLink) + "</div>" +
           '<div class="detail-footer-meta">' +
