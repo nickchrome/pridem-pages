@@ -1596,7 +1596,7 @@ async function render() {
         '<dialog id="cafe-dialog" class="cafe-dialog" aria-label="Карточка кофейни"></dialog>' +
         '<dialog id="photo-lightbox" class="photo-lightbox" aria-label="Просмотр фото">' +
           '<button type="button" class="lightbox-close" aria-label="Закрыть фото">' + svgIcon(UI.x, 22, 2) + "</button>" +
-          '<img id="lightbox-img" alt=""/>' +
+          '<img id="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""/>' +
         "</dialog>" +
         '<dialog id="menu-dialog" class="menu-dialog" aria-label="Меню">' +
           '<div class="menu-heading">' +
@@ -1611,7 +1611,7 @@ async function render() {
             '<button type="button" id="menu-zoom" aria-label="Увеличить меню" aria-pressed="false">' + svgIcon(UI.zoomIn, 24, 2) + "</button>" +
             '<a id="menu-orig" href="#" target="_blank" rel="noopener noreferrer">Оригинал ↗</a>' +
           "</div>" +
-          '<div class="menu-image" id="menu-image-wrap"><img id="menu-dialog-img" alt="Меню"/></div>' +
+          '<div class="menu-image" id="menu-image-wrap"><img id="menu-dialog-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Меню"/></div>' +
         "</dialog>" +
       "</div>";
 
@@ -1910,7 +1910,7 @@ async function render() {
     lightbox?.addEventListener("click", e => {
       if (e.target === lightbox || e.target.closest(".lightbox-close")) lightbox.close();
     });
-    lightbox?.addEventListener("close", () => lightboxImg?.removeAttribute("src"));
+    lightbox?.addEventListener("close", () => { if (lightboxImg) lightboxImg.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"; });
 
     menuDialog?.addEventListener("click", e => {
       if (e.target === menuDialog || e.target.closest(".menu-close")) { menuDialog.close(); return; }

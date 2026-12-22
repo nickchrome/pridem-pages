@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdir, writeFile, copyFile, readFile, cp, access } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
@@ -45,6 +46,36 @@ if (index.version !== 1 || !Array.isArray(index.cities) || index.cities.length <
 }
 await writeFile(join(root, "data/index.json"), JSON.stringify(index));
 
+
+const extMenuCache = new Map();
+const mirrorExternalMenuUrl = async (url) => {
+  if (typeof url !== "string" || !/^https?:\/\//i.test(url)) return url;
+  if (extMenuCache.has(url)) return extMenuCache.get(url);
+  const hash = createHash("sha1").update(url).digest("hex").slice(0, 16);
+  const extMatch = url.split("?")[0].match(/\.(webp|jpe?g|png|gif|avif)$/i);
+  const ext = extMatch ? extMatch[1].toLowerCase().replace("jpeg", "jpg") : "jpg";
+  const rel = "/ext-menu/" + hash + "." + ext;
+  const target = join(root, "assets", rel.replace(/^\//, ""));
+  if (await exists(target)) {
+    extMenuCache.set(url, rel);
+    return rel;
+  }
+  try {
+    const resp = await fetch(url, { headers: { accept: "image/*,*/*;q=0.8" } });
+    if (resp.ok) {
+      const bytes = Buffer.from(await resp.arrayBuffer());
+      if (bytes.length > 0) {
+        await mkdir(dirname(target), { recursive: true });
+        await writeFile(target, bytes);
+        extMenuCache.set(url, rel);
+        return rel;
+      }
+    }
+  } catch {}
+  extMenuCache.set(url, url);
+  return url;
+};
+
 const allAssets = new Set();
 for (const city of index.cities) {
   const snap = await getJson("?city=" + encodeURIComponent(city.slug));
@@ -53,6 +84,13 @@ for (const city of index.cities) {
   }
   const cafeCount = snap.catalog?.shops?.length || 0;
   if (!Number.isFinite(cafeCount)) throw new Error("Invalid catalog: " + city.slug);
+  for (const shop of snap.catalog?.shops || []) {
+    if (Array.isArray(shop?.menu?.images)) {
+      for (let i = 0; i < shop.menu.images.length; i++) {
+        shop.menu.images[i] = await mirrorExternalMenuUrl(shop.menu.images[i]);
+      }
+    }
+  }
   await writeFile(join(root, "data", city.slug + ".json"), JSON.stringify(snap));
   for (const path of snap.assets) {
     if (typeof path !== "string" || !path.startsWith("/") || path.includes("..")) {
@@ -148,7 +186,7 @@ const html = rawHtml.includes("</head>")
 
 const pageHtml = (depth, title) => {
   const prefix = "../".repeat(depth);
-  let out = html.replace("<title>Придём — городской гид</title>", "<title>" + title + "</title>");
+  let out = html.replace("<title>Придём — независимые городские гиды</title>", "<title>" + title + "</title>");
   if (prefix) {
     out = out
       .replaceAll('href="./', 'href="' + prefix)
@@ -157,7 +195,7 @@ const pageHtml = (depth, title) => {
   return out;
 };
 
-await writeFile(join(root, "index.html"), pageHtml(0, "Придём — городской гид"));
+await writeFile(join(root, "index.html"), pageHtml(0, "Придём — независимые городские гиды"));
 
 for (const city of index.cities) {
   const cityName = city.name || city.slug;
