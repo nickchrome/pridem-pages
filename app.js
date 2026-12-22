@@ -1,4 +1,13 @@
-const ROOT = new URL("./", document.querySelector('script[src$="app.js"]').src);
+const ROOT = (() => {
+  const current = document.currentScript && document.currentScript.src ? document.currentScript : null;
+  const script = current
+    || Array.from(document.scripts).find(s => /(?:^|\/)app\.js(?:[?#]|$)/.test(s.getAttribute("src") || s.src || ""))
+    || document.querySelector('script[src*="app.js"]');
+  const url = new URL("./", (script && script.src) || location.href);
+  url.search = "";
+  url.hash = "";
+  return url;
+})();
 const appRoot = document.querySelector("#app");
 
 const cityNames = {
@@ -294,7 +303,11 @@ function contactLinksHtml(c, mapLink) {
 }
 
 function route() {
-  const rest = decodeURIComponent(location.pathname.slice(ROOT.pathname.length).replace(/^\/+|\/+$/g, ""));
+  const basePath = ROOT.pathname.endsWith("/") ? ROOT.pathname : ROOT.pathname + "/";
+  const raw = location.pathname.startsWith(basePath)
+    ? location.pathname.slice(basePath.length)
+    : location.pathname.replace(/^\/+/, "");
+  const rest = decodeURIComponent(raw.replace(/^\/+|\/+$/g, ""));
   const parts = rest.split("/").filter(Boolean);
   return { slug: parts[0] || null, page: parts[1] || null, extra: parts[2] || null };
 }
