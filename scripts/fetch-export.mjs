@@ -1,14 +1,30 @@
 import { mkdir, writeFile, copyFile, readFile, cp, access } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
-const api = process.env.EXPORT_API || "https://pridem-static-export-preview.khromnikita.workers.dev/api/static-export";
-const assetOrigin = process.env.ASSET_ORIGIN || "https://pridem.cc";
+const primaryApi = process.env.EXPORT_API || "https://pridem-cheboksary.khromnikita.workers.dev/api/static-export";
+const fallbackApi = process.env.EXPORT_API_FALLBACK || "https://pridem-static-export-preview.khromnikita.workers.dev/api/static-export";
+const assetOrigin = process.env.ASSET_ORIGIN || "https://pridem-cheboksary.khromnikita.workers.dev";
+const bypassSecret = process.env.EXPORT_BYPASS_SECRET || "1";
+const buildId = process.env.BUILD_ID || String(Date.now());
 const root = "site";
 
-const get = async (url) => {
-  const r = await fetch(url, { headers: { accept: "application/json" } });
-  if (!r.ok) throw new Error("HTTP " + r.status + " for " + url);
-  return r;
+const apiHeaders = {
+  accept: "application/json",
+  "cache-control": "no-cache",
+  "x-export-bypass-cache": bypassSecret,
+};
+
+let activeApi = primaryApi;
+
+const getJson = async (query = "") => {
+  let r = await fetch(activeApi + query, { headers: apiHeaders });
+  if (r.status === 404 && activeApi === primaryApi && fallbackApi && fallbackApi !== primaryApi) {
+    console.warn("Primary EXPORT_API returned 404, falling back to", fallbackApi);
+    activeApi = fallbackApi;
+    r = await fetch(activeApi + query, { headers: apiHeaders });
+  }
+  if (!r.ok) throw new Error("HTTP " + r.status + " for " + activeApi + query);
+  return r.json();
 };
 
 const exists = async (path) => {
@@ -23,7 +39,7 @@ const exists = async (path) => {
 await mkdir(join(root, "data"), { recursive: true });
 await mkdir(join(root, "assets"), { recursive: true });
 
-const index = await (await get(api)).json();
+const index = await getJson();
 if (index.version !== 1 || !Array.isArray(index.cities) || index.cities.length < 1) {
   throw new Error("Unexpected city index");
 }
@@ -31,7 +47,7 @@ await writeFile(join(root, "data/index.json"), JSON.stringify(index));
 
 const allAssets = new Set();
 for (const city of index.cities) {
-  const snap = await (await get(api + "?city=" + encodeURIComponent(city.slug))).json();
+  const snap = await getJson("?city=" + encodeURIComponent(city.slug));
   if (snap.version !== 1 || snap.city?.slug !== city.slug || !Array.isArray(snap.assets)) {
     throw new Error("Invalid snapshot: " + city.slug);
   }
@@ -44,23 +60,10 @@ for (const city of index.cities) {
     }
     allAssets.add(path);
   }
-  // Ensure artwork monument, marker & shop menu media paths are included if relative
+  // Ensure artwork monument & marker paths are included if relative
   for (const extra of [snap.artwork?.monument, snap.artwork?.marker]) {
     if (typeof extra === "string" && extra.startsWith("/") && !extra.includes("..")) {
       allAssets.add(extra);
-    }
-  }
-  for (const shop of snap.catalog?.shops || []) {
-    const m = shop?.menu;
-    if (m && typeof m === "object") {
-      if (Array.isArray(m.images)) {
-        for (const img of m.images) {
-          if (typeof img === "string" && img.startsWith("/") && !img.includes("..")) allAssets.add(img);
-        }
-      }
-      if (typeof m.url === "string" && m.url.startsWith("/") && !m.url.includes("..")) {
-        allAssets.add(m.url);
-      }
     }
   }
   console.log(city.slug + ": " + cafeCount + " cafes, " + snap.assets.length + " assets");
@@ -78,28 +81,35 @@ for (const path of allAssets) {
     continue;
   }
   const url = assetOrigin.replace(/\/$/, "") + path;
-  try {
-    const response = await fetch(url);
-    if (!response.ok) {
-      failed++;
-      failures.push(path + " (" + response.status + ")");
-      console.warn("Asset missing:", path, response.status);
-      continue;
+  let ok = false;
+  let lastErr = "";
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) {
+        lastErr = String(response.status);
+        if (response.status >= 400 && response.status < 500 && response.status !== 429) break;
+        continue;
+      }
+      const bytes = Buffer.from(await response.arrayBuffer());
+      if (!bytes.length) {
+        lastErr = "empty";
+        continue;
+      }
+      await mkdir(dirname(target), { recursive: true });
+      await writeFile(target, bytes);
+      downloaded++;
+      ok = true;
+      if (downloaded % 25 === 0) console.log("Downloaded", downloaded, "assets...");
+      break;
+    } catch (err) {
+      lastErr = err.message;
     }
-    const bytes = Buffer.from(await response.arrayBuffer());
-    if (!bytes.length) {
-      failed++;
-      failures.push(path + " (empty)");
-      continue;
-    }
-    await mkdir(dirname(target), { recursive: true });
-    await writeFile(target, bytes);
-    downloaded++;
-    if (downloaded % 25 === 0) console.log("Downloaded", downloaded, "assets...");
-  } catch (err) {
+  }
+  if (!ok) {
     failed++;
-    failures.push(path + " (" + err.message + ")");
-    console.warn("Asset error:", path, err.message);
+    failures.push(path + " (" + lastErr + ")");
+    console.error("Asset failed:", path, lastErr);
   }
 }
 
@@ -126,12 +136,16 @@ for (const name of staticAssets) {
   try { await copyFile(join("assets", name), join(root, "assets", name)); } catch {}
 }
 
-await copyFile("index.html", join(root, "index.html"));
 await copyFile("app.js", join(root, "app.js"));
 await copyFile("styles.css", join(root, "styles.css"));
 await writeFile(join(root, ".nojekyll"), "");
 
-const html = await readFile("index.html", "utf8");
+const buildScript = `<script>window.__PRIDEM_BUILD_ID__=${JSON.stringify(buildId)};</script>`;
+const rawHtml = await readFile("index.html", "utf8");
+const html = rawHtml.includes("</head>")
+  ? rawHtml.replace("</head>", buildScript + "\n</head>")
+  : buildScript + rawHtml;
+
 const pageHtml = (depth, title) => {
   const prefix = "../".repeat(depth);
   let out = html.replace("<title>Придём — городской гид</title>", "<title>" + title + "</title>");
@@ -142,6 +156,8 @@ const pageHtml = (depth, title) => {
   }
   return out;
 };
+
+await writeFile(join(root, "index.html"), pageHtml(0, "Придём — городской гид"));
 
 for (const city of index.cities) {
   const cityName = city.name || city.slug;
@@ -189,8 +205,10 @@ console.log(
   skipped,
   "cached,",
   failed,
-  "failed"
+  "failed,",
+  "buildId=" + buildId
 );
 if (failures.length) {
-  console.log("Failed assets (first 20):", failures.slice(0, 20).join("; "));
+  console.error("Failed assets (first 20):", failures.slice(0, 20).join("; "));
+  process.exit(1);
 }

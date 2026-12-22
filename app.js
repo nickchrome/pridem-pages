@@ -458,7 +458,7 @@ function sortCities(cities) {
 }
 
 function cityLinkHtml(city) {
-  const color = cityColors[city.slug] || city.color || "#562510";
+  const color = city.color || cityColors[city.slug] || "#562510";
   const status = city.template ? '<span class="city-status">Гид пополняется</span>' : "";
   return (
     "<li>" +
@@ -1432,7 +1432,26 @@ async function render() {
 
     // HOME PAGE
     if (!slug) {
-      const index = await fetch(new URL("data/index.json", ROOT)).then(r => {
+      const dataUrl = p => {
+      const u = new URL(p, ROOT);
+      if (window.__PRIDEM_BUILD_ID__) u.searchParams.set("v", window.__PRIDEM_BUILD_ID__);
+      return u;
+    };
+    const applyDesignTokens = design => {
+      const rootEl = document.documentElement;
+      if (!rootEl || !design || typeof design !== "object") return;
+      const merged = Object.assign(
+        {},
+        design.global?.values?.colors || {},
+        design.local?.values?.colors || {}
+      );
+      for (const [k, v] of Object.entries(merged)) {
+        if (typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v.trim()) && /^[a-z0-9-]+$/i.test(k)) {
+          rootEl.style.setProperty("--design-" + k, v.trim());
+        }
+      }
+    };
+    const index = await fetch(dataUrl("data/index.json")).then(r => {
         if (!r.ok) throw Error("index");
         return r.json();
       });
@@ -1471,10 +1490,11 @@ async function render() {
     }
 
     // CITY DATA
-    const data = await fetch(new URL("data/" + encodeURIComponent(slug) + ".json", ROOT)).then(r => {
+    const data = await fetch(dataUrl("data/" + encodeURIComponent(slug) + ".json")).then(r => {
       if (!r.ok) throw Error("city");
       return r.json();
     });
+    applyDesignTokens(data.design);
     const journalOn = !!(data.journal?.enabled && (data.journal.articles || []).length);
 
     if (page === "routes") { renderRoutes(data, slug, extra, journalOn); return; }

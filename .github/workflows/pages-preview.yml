@@ -1,6 +1,8 @@
 name: Build static public preview
 on:
   workflow_dispatch:
+  repository_dispatch:
+    types: [content-published]
   push:
     branches: [main, feat/static-pages-preview, feat/cafe-detail-pages]
     paths:
@@ -25,7 +27,7 @@ permissions:
   id-token: write
 concurrency:
   group: pages-preview
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -39,6 +41,12 @@ jobs:
         with:
           enablement: true
       - name: Fetch published snapshots and copy public assets
+        env:
+          EXPORT_API: ${{ vars.EXPORT_API || 'https://pridem-cheboksary.khromnikita.workers.dev/api/static-export' }}
+          EXPORT_API_FALLBACK: 'https://pridem-static-export-preview.khromnikita.workers.dev/api/static-export'
+          ASSET_ORIGIN: ${{ vars.ASSET_ORIGIN || 'https://pridem-cheboksary.khromnikita.workers.dev' }}
+          EXPORT_BYPASS_SECRET: ${{ secrets.EXPORT_BYPASS_SECRET }}
+          BUILD_ID: ${{ github.run_id }}-${{ github.run_attempt }}
         run: node scripts/fetch-export.mjs
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
