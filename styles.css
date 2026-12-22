@@ -1131,3 +1131,19 @@ html, body {
     padding: 4px 32px 32px;
   }
 }
+
+/* mobile-thumbs-fit-v1 */
+@media (max-width: 820px) {
+  .thumbs {
+    gap: 6px;
+    scrollbar-width: none;
+  }
+  .thumbs::-webkit-scrollbar {
+    display: none;
+  }
+  .thumb {
+    flex: 0 0 clamp(44px, calc(20% - 4.8px), 62px);
+    width: clamp(44px, calc(20% - 4.8px), 62px);
+    height: 48px;
+  }
+}

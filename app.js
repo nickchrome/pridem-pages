@@ -631,7 +631,6 @@ function cafeDetailsHtml(c, list, slug) {
   const leftMeta =
     '<div class="detail-media-meta">' +
       (c.address ? '<p class="detail-address">' + esc(c.address) + "</p>" : "") +
-      (c.entranceInfo ? '<p class="detail-entrance">' + esc(c.entranceInfo) + "</p>" : "") +
       '<div class="detail-top-actions">' +
         (Number.isFinite(c.lat) && Number.isFinite(c.lon)
           ? '<button type="button" class="copy-coords" data-coords="' + esc(c.lat + ", " + c.lon) + '">' + svgIcon(UI.copy, 14) + "Скопировать координаты</button>"
