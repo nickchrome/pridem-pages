@@ -1242,3 +1242,84 @@ html, body {
 .walk-details {
   gap: 10px 18px;
 }
+
+/* exact-buttons-and-pins-pridem-cc-v1 */
+/* Exact 1:1 desktop feature buttons matching pridem.cc (all current & future cities) */
+@media (min-width: 768px) {
+  .discovery-features .feature-row {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px 5px !important;
+  }
+  .discovery-features .feature-row .feature-group {
+    display: contents !important;
+  }
+  .discovery-features .feature-row button {
+    height: auto !important;
+    min-height: 37px !important;
+    padding: 6px 8px !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+    gap: 6px !important;
+    border-radius: 10px !important;
+    border: 1px solid color-mix(in srgb, var(--line) 80%, var(--paper)) !important;
+  }
+  .discovery-features .feature-row button svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+}
+@media (min-width: 768px) and (max-width: 899px) {
+  .discovery-features .feature-row button {
+    padding-inline: 5px !important;
+    font-size: 12.5px !important;
+  }
+}
+
+/* Exact 1:1 coffee pins (30px visible circle in 44px hit box, 24px ornament, 1px accent border) */
+.map-pin-wrap .map-pin {
+  width: 30px !important;
+  height: 30px !important;
+  background: var(--paper) !important;
+  border: 1px solid var(--map-city-accent, var(--accent)) !important;
+  box-shadow: none !important;
+}
+.map-pin-wrap:hover .map-pin {
+  transform: scale(1.08) !important;
+  border-color: var(--map-city-accent, var(--accent)) !important;
+  box-shadow: 0 2px 6px rgba(33, 28, 24, .18) !important;
+}
+.map-pin-custom {
+  width: 24px !important;
+  height: 24px !important;
+}
+.map-ornament {
+  width: 24px !important;
+  height: 24px !important;
+  filter: saturate(.92) brightness(.94);
+}
+.map-cluster-count {
+  top: -7px !important;
+  right: -7px !important;
+  width: 19px !important;
+  min-width: 19px !important;
+  height: 19px !important;
+  padding: 0 !important;
+  border: 2px solid var(--paper) !important;
+  font: 600 9px/1 var(--font-interface) !important;
+}
+
+/* Exact 1:1 interesting place pins (42px desktop, 38px mobile) */
+.venue-pin-circle {
+  width: 42px !important;
+  height: 42px !important;
+  border: 1px solid #f7f0e6 !important;
+  box-shadow: 0 2px 5px #211c1855 !important;
+}
+@media (max-width: 767px) {
+  .venue-pin-circle {
+    width: 38px !important;
+    height: 38px !important;
+  }
+}
