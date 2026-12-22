@@ -1164,3 +1164,58 @@ html, body {
 .detail-media-meta .detail-address + .detail-entrance {
   margin-top: 4px;
 }
+
+/* map-pins-and-features-parity-v1 */
+/* 1. Desktop feature chips in a single clean horizontal row (matches pridem.cc) */
+@media (min-width: 1024px) {
+  .discovery-features .feature-row {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  .discovery-features .feature-row .feature-group {
+    display: contents !important;
+  }
+  .discovery-features .feature-row button {
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 11px !important;
+    font-size: 12.5px !important;
+  }
+}
+
+/* 2. Compact, crisp coffee map pins with warm accent border (matches pridem.cc) */
+.map-pin-wrap .map-pin {
+  width: 34px !important;
+  height: 34px !important;
+  background: #fffdf7 !important;
+  border: 1.5px solid color-mix(in srgb, var(--map-city-accent, var(--accent)) 60%, #c9b49f) !important;
+  box-shadow: 0 1px 5px rgba(33, 28, 24, .18) !important;
+}
+.map-pin-wrap:hover .map-pin {
+  transform: scale(1.1) !important;
+  border-color: var(--map-city-accent, var(--accent)) !important;
+  box-shadow: 0 3px 10px rgba(33, 28, 24, .24) !important;
+}
+.map-pin-custom {
+  width: 22px !important;
+  height: 22px !important;
+}
+.map-ornament {
+  width: 22px !important;
+  height: 22px !important;
+}
+.map-cluster-count {
+  top: -5px !important;
+  right: -5px !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  padding: 0 4px !important;
+  border-width: 1.5px !important;
+  font-size: 9.5px !important;
+}
+.venue-pin-circle {
+  width: 36px !important;
+  height: 36px !important;
+}
