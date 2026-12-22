@@ -1219,3 +1219,26 @@ html, body {
   width: 36px !important;
   height: 36px !important;
 }
+
+/* routes-layout-parity-v1 */
+.walks-main {
+  width: min(92%, 1250px) !important;
+  max-width: 1250px !important;
+  margin: 0 auto !important;
+  overflow-x: clip;
+}
+@media (max-width: 760px) {
+  .walks-main {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+.walk-card {
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+}
+.walk-card > .walk-photo .walk-photo-frame {
+  min-height: 345px;
+}
+.walk-details {
+  gap: 10px 18px;
+}
