@@ -194,6 +194,7 @@ const UI = {
   play: '<polygon points="6 3 20 12 6 21 6 3"/>',
   maximize: '<path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/>',
   share: '<path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>',
+  calendar: '<rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>',
   externalLink: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'
 };
 
@@ -593,7 +594,13 @@ function cafeDetailsHtml(c, list, slug) {
 
   const extraFields = [];
   if (c.hours) {
-    extraFields.push('<div class="detail-field"><span>' + svgIcon(UI.clock, 14) + "Часы работы</span><p>" + esc(formatGroupedHours(c.hours)) + "</p></div>");
+    const hoursLines = String(formatGroupedHours(c.hours)).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const hoursRows = hoursLines.map(line => {
+      const m = line.match(/^(.+?)\s+(\d{1,2}[:.]\d{2}.*|круглосуточно|выходной|закрыто)$/i);
+      if (m) return "<div><span>" + esc(m[1]) + "</span><span>" + esc(m[2]) + "</span></div>";
+      return "<div><span>" + esc(line) + "</span></div>";
+    }).join("");
+    extraFields.push('<div class="detail-field"><span>' + svgIcon(UI.clock, 14) + 'Часы работы</span><div class="hours-list">' + hoursRows + "</div></div>");
   }
   if (c.roaster) {
     extraFields.push('<div class="detail-field"><span>' + svgIcon(UI.bean, 14) + "Обжарщик</span><p>" + esc(c.roaster) + "</p></div>");
@@ -626,10 +633,10 @@ function cafeDetailsHtml(c, list, slug) {
       (c.address ? '<p class="detail-address">' + esc(c.address) + "</p>" : "") +
       (c.entranceInfo ? '<p class="detail-entrance">' + esc(c.entranceInfo) + "</p>" : "") +
       '<div class="detail-top-actions">' +
-        (routeUrl ? '<a class="detail-route" href="' + esc(routeUrl) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.feet, 16) + "Построить маршрут</a>" : "") +
         (Number.isFinite(c.lat) && Number.isFinite(c.lon)
           ? '<button type="button" class="copy-coords" data-coords="' + esc(c.lat + ", " + c.lon) + '">' + svgIcon(UI.copy, 14) + "Скопировать координаты</button>"
           : "") +
+        (routeUrl ? '<a class="detail-route" href="' + esc(routeUrl) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.feet, 16) + "Построить маршрут</a>" : "") +
       "</div>" +
     "</div>";
 
@@ -649,7 +656,7 @@ function cafeDetailsHtml(c, list, slug) {
           '<div class="detail-contacts-wrap">' + contactLinksHtml(c, mapLink) + "</div>" +
           '<div class="detail-footer-meta">' +
             '<button type="button" class="copy-link" data-share-url="' + esc(shareUrl) + '">' + svgIcon(UI.link, 14) + "Скопировать ссылку</button>" +
-            (c.updated ? '<span class="detail-updated">Обновлено ' + esc(formatRuDate(c.updated)) + "</span>" : "") +
+            (c.updated ? '<span class="detail-updated">' + svgIcon(UI.calendar, 14) + "Обновлено " + esc(formatRuDate(c.updated)) + "</span>" : "") +
           "</div>" +
         "</div>" +
       "</div>" +
