@@ -1376,3 +1376,41 @@ html, body {
     padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
   }
 }
+/* mobile-safari-routes-and-ui-v1 */
+.loading {
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  .walk-card,
+  .walk-hero {
+    display: flex;
+    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .walk-card-body,
+  .walk-hero-body {
+    width: 100%;
+    align-self: stretch;
+  }
+  .walk-card > .walk-photo .walk-photo-frame,
+  .walk-hero > .walk-photo .walk-photo-frame {
+    aspect-ratio: 16 / 10;
+    min-height: 0 !important;
+    height: auto;
+    width: 100%;
+  }
+  .walks-footer,
+  footer {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 700px) {
+  .walks-header > .brand-logo {
+    flex-basis: 158px !important;
+    width: 158px !important;
+  }
+}
