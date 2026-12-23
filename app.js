@@ -627,17 +627,41 @@ function cafeDetailsHtml(c, list, slug) {
       '<div class="detail-field"><span>' + svgIcon(UI.book, 14) + "Меню</span><p>" + esc(normalizedMenu.text) + "</p></div>"
     );
   }
-  if (Array.isArray(c.videoReviews) && c.videoReviews.length) {
+   if (Array.isArray(c.videoReviews) && c.videoReviews.length) {
+    const videoPlatformLabel = (u) => {
+      try {
+        const host = new URL(u, location.href).hostname.replace(/^www\./, "").toLowerCase();
+        if (host === "vk.com" || host.endsWith(".vk.com") || host === "vkvideo.ru" || host.endsWith(".vkvideo.ru") || host === "vk.ru" || host.endsWith(".vk.ru")) return "Откроется в VK Видео";
+        if (host === "youtube.com" || host.endsWith(".youtube.com") || host === "youtu.be") return "Откроется на YouTube";
+        if (host === "t.me" || host === "telegram.me") return "Откроется в Telegram";
+        if (host === "instagram.com" || host.endsWith(".instagram.com")) return "Откроется в Instagram";
+        if (host === "rutube.ru" || host.endsWith(".rutube.ru")) return "Откроется на Rutube";
+        if (host === "dzen.ru" || host.endsWith(".dzen.ru")) return "Откроется в Дзене";
+        if (host === "tiktok.com" || host.endsWith(".tiktok.com")) return "Откроется в TikTok";
+      } catch {}
+      return "Откроется в новой вкладке";
+    };
+    const playIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>';
     const links = c.videoReviews
       .map((v, idx) => {
         const u = typeof v === "string" ? v : v?.url || v?.src;
         if (!u) return "";
         const label = (typeof v === "object" && v?.title) ? v.title : (c.videoReviews.length === 1 ? "Смотреть видеообзор" : "Смотреть видеообзор " + (idx + 1) + "/" + c.videoReviews.length);
-        return '<a class="detail-link" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);text-decoration:none">' + esc(label) + " " + svgIcon(UI.externalLink, 14) + "</a>";
+        const sub = videoPlatformLabel(u);
+        return (
+          '<a class="video-review-card" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' +
+            '<span class="video-review-icon" aria-hidden="true">' + playIcon + '</span>' +
+            '<span class="video-review-copy">' +
+              '<span class="video-review-title">' + esc(label) + '</span>' +
+              '<span class="video-review-sub">' + esc(sub) + '</span>' +
+            '</span>' +
+            '<span class="video-review-arrow" aria-hidden="true">→</span>' +
+          '</a>'
+        );
       })
       .filter(Boolean);
     if (links.length) {
-      extraFields.push('<div class="detail-field"><span>' + svgIcon(UI.play, 14) + 'Видеообзор</span><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">' + links.join("") + "</div></div>");
+      extraFields.push('<div class="video-review-list">' + links.join("") + '</div>');
     }
   }
 
