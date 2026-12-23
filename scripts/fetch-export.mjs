@@ -201,7 +201,7 @@ for (const city of index.cities) {
   const cityName = city.name || city.slug;
   const dir = join(root, city.slug);
   await mkdir(dir, { recursive: true });
-  await writeFile(join(dir, "index.html"), pageHtml(1, "Кофейни — " + cityName + " | Придём"));
+  await writeFile(join(dir, "index.html"), pageHtml(1, cityName + " — Придём"));
 
   const snap = JSON.parse(await readFile(join(root, "data", city.slug + ".json"), "utf8"));
 
@@ -209,11 +209,11 @@ for (const city of index.cities) {
   const walks = (snap.walks || []).map(w => w.walk || w).filter(w => w && w.slug && w.status !== "draft");
   const routesDir = join(dir, "routes");
   await mkdir(routesDir, { recursive: true });
-  await writeFile(join(routesDir, "index.html"), pageHtml(2, "Маршруты — " + cityName + " | Придём"));
+  await writeFile(join(routesDir, "index.html"), pageHtml(2, "Маршруты: " + cityName + " — Придём"));
   for (const walk of walks) {
     const walkDir = join(routesDir, walk.slug);
     await mkdir(walkDir, { recursive: true });
-    await writeFile(join(walkDir, "index.html"), pageHtml(3, walk.title + " — " + cityName + " | Придём"));
+    await writeFile(join(walkDir, "index.html"), pageHtml(3, walk.title + " — " + cityName + " — Придём"));
   }
 
   // Journal / News pages when enabled
@@ -222,11 +222,11 @@ for (const city of index.cities) {
     for (const seg of ["news", "journal"]) {
       const newsDir = join(dir, seg);
       await mkdir(newsDir, { recursive: true });
-      await writeFile(join(newsDir, "index.html"), pageHtml(2, "Журнал — " + cityName + " | Придём"));
+      await writeFile(join(newsDir, "index.html"), pageHtml(2, "Журнал: " + cityName + " — Придём"));
       for (const art of articles) {
         const artDir = join(newsDir, art.slug);
         await mkdir(artDir, { recursive: true });
-        await writeFile(join(artDir, "index.html"), pageHtml(3, (art.title || "Статья") + " — Журнал | Придём"));
+        await writeFile(join(artDir, "index.html"), pageHtml(3, (art.title || "Статья") + " — Журнал — Придём"));
       }
     }
   }
