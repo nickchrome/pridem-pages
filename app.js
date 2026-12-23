@@ -236,6 +236,29 @@ function featureIcon(name) {
   return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="feature-icon">' + path + "</svg>";
 }
 
+function exclusiveFeaturesHtml(shop) {
+  const list = (Array.isArray(shop && shop.exclusiveFeatures) ? shop.exclusiveFeatures : [])
+    .filter(f => f && f.visible !== false && typeof f.text === "string" && f.text.trim());
+  if (!list.length) return "";
+  return '<ul class="exclusive-feature-list" role="list" aria-label="Эксклюзивные особенности">' +
+    list.map((f, i) => {
+      const gid = "excl-grad-" + i;
+      return '<li><span class="exclusive-feature-badge">' +
+        '<svg viewBox="0 0 136 128" aria-hidden="true" focusable="false">' +
+          '<defs><linearGradient id="' + gid + '" x1="24%" y1="22%" x2="76%" y2="78%">' +
+            '<stop stop-color="#5500b8"/>' +
+            '<stop offset=".42" stop-color="#a300aa"/>' +
+            '<stop offset=".76" stop-color="#31004a"/>' +
+            '<stop offset="1" stop-color="#090014"/>' +
+          '</linearGradient></defs>' +
+          '<path d="M68 0C80 43 92 54 136 64C92 73 80 86 68 128C56 86 44 73 0 64C44 54 56 43 68 0Z" fill="url(#' + gid + ')"/>' +
+        '</svg>' +
+        '<span>' + esc(f.text.trim()) + '</span>' +
+      '</span></li>';
+    }).join("") +
+  '</ul>';
+}
+
 function serviceOf(url) {
   try {
     const parsed = new URL(url);
@@ -689,6 +712,7 @@ function cafeDetailsHtml(c, list, slug) {
           (c.description ? '<p class="detail-description">' + esc(c.description) + "</p>" : "") +
           branches +
           (tags.length ? '<div class="detail-features">' + tags.map(t => '<span class="tag">' + featureIcon(t) + esc(labelFeature(t)) + "</span>").join("") + "</div>" : "") +
+          exclusiveFeaturesHtml(c) +
           extraFields.join("") +
           '<div class="detail-contacts-wrap">' + contactLinksHtml(c, mapLink) + "</div>" +
           '<div class="detail-footer-meta">' +
