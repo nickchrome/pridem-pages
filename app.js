@@ -861,16 +861,29 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
   listBox.hidden = true;
   shell.appendChild(listBox);
 
-  const venuePopup = document.createElement("div");
-  venuePopup.className = "venue-popup";
+ const venueKey = (v, place) => (place.id || "") + ":" + (v.id || "");
+  let activeVenueKey = null;
+  const syncActiveVenuePin = () => { el.querySelectorAll(".venue-pin-circle").forEach(btn => { btn.classList.toggle("active", !!activeVenueKey && btn.dataset.placeKey === activeVenueKey); }); };
+  const venuePopup = document.createElement("section");
+  venuePopup.id = "map-place-card";
+  venuePopup.className = "map-place-card";
+  venuePopup.setAttribute("aria-labelledby", "map-place-title");
   venuePopup.hidden = true;
   shell.appendChild(venuePopup);
+  const placeDialog = document.createElement("dialog");
+  placeDialog.className = "detail place-dialog place-sheet";
+  placeDialog.innerHTML = '<div class="map-place-handle" aria-hidden="true"></div>';
+  document.body.appendChild(placeDialog);
 
   const hidePopups = () => {
     listBox.hidden = true;
     listBox.innerHTML = "";
     venuePopup.hidden = true;
     venuePopup.innerHTML = "";
+    if (placeDialog.open) placeDialog.close();
+    if (venuePopup.parentElement !== shell) shell.appendChild(venuePopup);
+    activeVenueKey = null;
+    syncActiveVenuePin();
   };
 
   const showList = arr => {
@@ -882,13 +895,39 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
   };
 
   const showVenuePopup = (v, place) => {
-    listBox.hidden = true;
-    venuePopup.hidden = false;
+   listBox.hidden = true;
+    const key = venueKey(v, place);
+    activeVenueKey = key;
+    syncActiveVenuePin();
+    const coords = Number.isFinite(v.lat) && Number.isFinite(v.lon) ? v.lat + ", " + v.lon : "";
+    const shareUrlObj = new URL(location.href);
+    shareUrlObj.searchParams.set("place", key);
+    const links = [];
+    if (place.telegram) links.push('<a href="' + esc(place.telegram) + '" target="_blank" rel="noopener noreferrer">' + brandIcon("Telegram") + "Telegram</a>");
+    if (place.vk) links.push('<a href="' + esc(place.vk) + '" target="_blank" rel="noopener noreferrer">' + brandIcon("VK") + "ВКонтакте</a>");
+    if (v.mapUrl) links.push('<a href="' + esc(v.mapUrl) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.pin, 13, 1.8) + "Яндекс Карты</a>");
     venuePopup.innerHTML =
-      "<div><strong>" + esc(place.name || v.name || "") + "</strong>" +
-      (v.name && v.name !== place.name ? "<span>" + esc(v.name) + "</span>" : "") +
-      (v.address ? "<span>" + esc(v.address) + "</span>" : "") +
-      '</div><button type="button" class="venue-close" aria-label="Закрыть">×</button>';
+      '<div class="map-place-header"><div class="map-place-heading">' +
+      (place.logo ? '<img src="' + esc(asset(place.logo)) + '" width="42" height="42" alt=""/>' : "") +
+      '<div><h2 id="map-place-title">' + esc(place.name || v.name || "") + "</h2>" +
+      (place.category ? "<p>" + esc(place.category) + "</p>" : "") +
+      '</div></div><button type="button" class="map-place-close venue-card-close" aria-label="Закрыть карточку">' + svgIcon(UI.x, 17, 1.6) + "</button></div>" +
+      '<div class="map-place-scroll">' +
+      (v.name ? "<h3>" + esc(v.name) + "</h3>" : "") +
+      (place.description ? '<p class="map-place-description">' + esc(place.description) + "</p>" : "") +
+      (v.address ? '<p class="map-place-address">' + svgIcon(UI.pin, 14, 1.8) + "<span>" + esc(v.address) + "</span></p>" : "") +
+      (coords ? '<button type="button" class="copy-coords" data-coords="' + esc(coords) + '">' + svgIcon(UI.copy, 14, 1.8) + "Скопировать координаты</button>" : "") +
+      (links.length ? '<div class="map-place-links">' + links.join("") + "</div>" : "") +
+      '<button type="button" class="copy-link" data-share-url="' + esc(shareUrlObj.href) + '">' + svgIcon(UI.link, 14, 1.8) + "Скопировать ссылку</button>" +
+      "</div>";
+    venuePopup.hidden = false;
+    if (window.innerWidth < 768) {
+      if (venuePopup.parentElement !== placeDialog) placeDialog.appendChild(venuePopup);
+      if (!placeDialog.open) placeDialog.showModal();
+    } else {
+      if (placeDialog.open) placeDialog.close();
+      if (venuePopup.parentElement !== shell) shell.appendChild(venuePopup);
+    }
   };
 
   listBox.addEventListener("click", e => {
@@ -899,8 +938,23 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
     if (onPick) onPick(Number(btn.dataset.cafeIndex));
   });
   venuePopup.addEventListener("click", e => {
-    if (e.target.closest(".venue-close")) hidePopups();
+   if (e.target.closest(".map-place-close, .venue-close")) { hidePopups(); return; }
+    const copy = e.target.closest(".copy-coords");
+    if (copy) {
+      const text = copy.dataset.coords || "";
+      const done = () => { copy.innerHTML = svgIcon(UI.copy, 14, 1.8) + "Скопировано"; setTimeout(() => { if (copy.isConnected) copy.innerHTML = svgIcon(UI.copy, 14, 1.8) + "Скопировать координаты"; }, 2000); };
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done).catch(done); else done();
+      return;
+    }
+    const copyLink = e.target.closest(".copy-link");
+    if (copyLink) {
+      const text = copyLink.dataset.shareUrl || location.href;
+      const done = () => { copyLink.innerHTML = svgIcon(UI.link, 14, 1.8) + "Скопировано"; setTimeout(() => { if (copyLink.isConnected) copyLink.innerHTML = svgIcon(UI.link, 14, 1.8) + "Скопировать ссылку"; }, 2000); };
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done).catch(done); else done();
+    }
   });
+  placeDialog.addEventListener("click", e => { if (e.target === placeDialog) hidePopups(); });
+  placeDialog.addEventListener("cancel", e => { e.preventDefault(); hidePopups(); });
 
   function renderV3Markers(ymaps3) {
     if (!map) return;
@@ -943,6 +997,8 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "venue-pin-circle";
+      btn.dataset.placeKey = venueKey(v, place);
+      if (activeVenueKey === btn.dataset.placeKey) btn.classList.add("active");
       btn.title = place.name || v.name || "";
       btn.setAttribute("aria-label", place.name || v.name || "Интересное место");
       const img = document.createElement("img");
@@ -1054,7 +1110,7 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
           v21VenueMarks = venues.map(({ v, place }) => {
             const href = place.logo ? asset(place.logo) : pinUrl;
             const layout = ymaps.templateLayoutFactory.createClass(
-              '<button type="button" class="venue-pin-circle" aria-label="' + esc(place.name || v.name || "") + '"><img src="' + esc(href) + '" alt=""/></button>'
+              '<button type="button" class="venue-pin-circle"  data-place-key="' + esc(venueKey(v, place)) +  '"aria-label="' + esc(place.name || v.name || "") + '"><img src="' + esc(href) + '" alt=""/></button>'
             );
             const mark = new ymaps.Placemark([v.lat, v.lon], { hintContent: place.name || v.name || "" }, {
               iconLayout: layout,
@@ -1071,6 +1127,13 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
     );
 
   return {
+    openPlace(key) {
+      const found = venues.find(({ v, place }) => venueKey(v, place) === key);
+      if (!found) return false;
+      showVenuePopup(found.v, found.place);
+      ready.then(() => { if (map && mode === "v3") map.setLocation({ center: [found.v.lon, found.v.lat], zoom: 16, duration: 250 }); else if (map && mode === "v21") { map.container.fitToViewport(); map.setCenter([found.v.lat, found.v.lon], 16, { duration: 250 }); } syncActiveVenuePin(); });
+      return true;
+    },
     update(filteredItems) {
       currentFiltered = filteredItems.filter(({ c }) => Number.isFinite(c.lat) && Number.isFinite(c.lon));
       ready.then(() => {
@@ -2158,6 +2221,8 @@ async function render() {
       const idx = list.findIndex(c => c.id === initialCafeId);
       if (idx >= 0) openCard(idx, false);
     }
+    const initialPlaceKey = params.get("place");
+    if (initialPlaceKey && mapCtrl.openPlace) mapCtrl.openPlace(initialPlaceKey);
   } catch (e) {
     console.error(e);
     appRoot.innerHTML = '<p class="empty">Не удалось загрузить каталог. Обновите страницу.</p>';
