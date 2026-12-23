@@ -1121,10 +1121,10 @@ function walkPhotoCaptionHtml(photo) {
   const parts = [];
   const credit = photo.credit || photo.author || photo.attribution || "";
   if (credit) parts.push(esc(credit));
-  if (photo.license) parts.push(esc(photo.license));
+  const licenseUrl = photo.licenseUrl || photo.attributionUrl || photo.sourceUrl || ""; if (photo.license) parts.push(licenseUrl ? '<a href="' + esc(licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(photo.license) + "</a>" : esc(photo.license));
   if (photo.changes || photo.modifications) parts.push(esc(photo.changes || photo.modifications));
-  if (photo.licenseUrl) {
-    parts.push('<a href="' + esc(photo.licenseUrl) + '" target="_blank" rel="noopener noreferrer">Лицензия</a>');
+  if (!photo.license && licenseUrl) {
+    parts.push('<a href="' + esc(licenseUrl) + '" target="_blank" rel="noopener noreferrer">Лицензия</a>');
   }
   if (!parts.length) return "";
   return "<figcaption>" + parts.join(" · ") + "</figcaption>";
@@ -1252,7 +1252,7 @@ function initWalkMap(el, entry, accent, opts = {}) {
 
 function renderRoutes(data, slug, extra, journalOn) {
   const cityName = data.city?.name || cityNames[slug] || slug;
-  const cityPrep = cityPrepositional[slug] || cityName;
+  document.title = "Маршруты: " + cityName + " — Придём"; const cityPrep = cityPrepositional[slug] || cityName;
   const accent = data.city?.color || cityColors[slug] || "#562510";
   const entries = (data.walks || []).filter(w => {
     const walk = w.walk || w;
@@ -1266,7 +1266,7 @@ function renderRoutes(data, slug, extra, journalOn) {
     if (!entry) { location.replace(new URL(slug + "/routes/", ROOT).href); return; }
     const walk = entry.walk || entry;
     const stops = walk.stops || entry.stops || [];
-    const cafeStopsCount = stops.filter(s => s.type === "cafe").length;
+    document.title = walk.title + " — " + cityName + " — Придём"; const cafeStopsCount = stops.filter(s => s.type === "cafe").length;
     const dist = walkDistanceLabel(entry);
     const summaryText = walk.description || walk.summary || "";
     const summaryNote = walk.note || walk.pace || walk.difficulty || walk.mood || "Лёгкая городская прогулка";
@@ -1343,7 +1343,7 @@ function renderRoutes(data, slug, extra, journalOn) {
               (cafeStopsCount ? "<li>" + svgIcon(UI.coffee, 18, 2) + cafeStopsCount + " " + pluralRu(cafeStopsCount, "кофейня", "кофейни", "кофеен") + "</li>" : "") +
               (stops.length ? "<li>" + svgIcon(UI.pin, 18, 2) + stops.length + " " + pluralRu(stops.length, "остановка", "остановки", "остановок") + "</li>" : "") +
             "</ul>" +
-            '<a class="primary walk-button" href="#walk-stops">Начать прогулку</a>' +
+            ((() => { const pts = stops.map(s => { if (Array.isArray(s?.coordinates) && s.coordinates.length === 2) { const lo = Number(s.coordinates[0]), la = Number(s.coordinates[1]); return Number.isFinite(la) && Number.isFinite(lo) ? la + "," + lo : null; } if (Array.isArray(s?.coords) && s.coords.length === 2) { const la = Number(s.coords[0]), lo = Number(s.coords[1]); return Number.isFinite(la) && Number.isFinite(lo) ? la + "," + lo : null; } const la = Number(s?.lat), lo = Number(s?.lng ?? s?.lon); return Number.isFinite(la) && Number.isFinite(lo) ? la + "," + lo : null; }).filter(Boolean); return pts.length >= 2 ? '<a class="primary walk-button" href="' + esc("https://yandex.ru/maps/?rtext=" + pts.join("~") + "&rtt=pd") + '" target="_blank" rel="noopener noreferrer">Начать прогулку</a>' : '<a class="primary walk-button" href="#walk-stops">Начать прогулку</a>'; })()) +
           "</div>" +
         "</div>" +
         (summaryText
@@ -1617,7 +1617,7 @@ async function render() {
         if (!r.ok) throw Error("index");
         return r.json();
       });
-      const cities = sortCities(index.cities || []);
+      document.title = "Придём — независимые городские гиды"; const cities = sortCities(index.cities || []);
       appRoot.innerHTML =
         '<div class="city-directory city-directory-home" data-visual-scope="global">' +
           '<header class="city-header">' +
@@ -1665,7 +1665,7 @@ async function render() {
 
     const list = cafes(data);
     const cityName = data.city?.name || cityNames[slug] || slug;
-    const cityAccent = data.city?.color || cityColors[slug] || "#562510";
+    document.title = cityName + " — Придём"; const cityAccent = data.city?.color || cityColors[slug] || "#562510";
     const allTags = sortTags([...new Set(list.flatMap(tagsOf))]);
     const places = data.catalog?.places || [];
     const visibleVenuesCount = places.reduce((acc, p) => acc + (p.venues || []).filter(v => v && v.visible !== false).length, 0);
