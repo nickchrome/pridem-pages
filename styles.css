@@ -1620,3 +1620,9 @@ margin-bottom: 6px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* Interesting place card parity */
+.venue-pin-circle.active { outline: 2px solid var(--accent); outline-offset: 3px; }
+.map-shell > .map-place-card { z-index: 22; }
+.map-place-scroll .copy-coords { margin-top: 8px; }
+.map-place-scroll .copy-link { margin-top: 10px; }
