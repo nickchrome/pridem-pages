@@ -1625,4 +1625,4 @@ margin-bottom: 6px;
 .venue-pin-circle.active { outline: 2px solid var(--accent); outline-offset: 3px; }
 .map-shell > .map-place-card { z-index: 22; }
 .map-place-scroll .copy-coords { margin-top: 8px; }
-.map-place-scroll .copy-link { margin-top: 10px; }
+.map-place-scroll .copy-link { margin-top: 10px; } .map-place-card .copy-coords, .map-place-card .copy-link { color: var(--accent); } .map-place-card .map-place-close { width: 36px; height: 36px; flex: 0 0 36px; border: 1px solid #c5b4a4; border-radius: 50%; box-shadow: none; background: transparent; color: var(--accent); } .place-sheet .map-place-handle { display: grid; place-items: center; height: 24px; flex: 0 0 24px; padding-top: 2px; }

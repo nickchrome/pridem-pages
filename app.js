@@ -894,7 +894,7 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
       "<ul>" + arr.map(({ c, i }) => '<li><button type="button" data-cafe-index="' + i + '">' + esc(c.name || "Кофейня") + "</button></li>").join("") + "</ul>";
   };
 
-  const showVenuePopup = (v, place) => {
+  const formatPlaceAddress = (addr, cityName) => { const raw = String(addr || "").trim(); const city = String(cityName || "").trim(); if (!raw || !city) return raw; const prefix = city + ", "; if (raw.toLowerCase().startsWith(prefix.toLowerCase())) { const rest = raw.slice(prefix.length).trim(); return rest ? rest + ", " + city : raw; } return raw; }; const showVenuePopup = (v, place) => {
    listBox.hidden = true;
     const key = venueKey(v, place);
     activeVenueKey = key;
@@ -915,7 +915,7 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
       '<div class="map-place-scroll">' +
       (v.name ? "<h3>" + esc(v.name) + "</h3>" : "") +
       (place.description ? '<p class="map-place-description">' + esc(place.description) + "</p>" : "") +
-      (v.address ? '<p class="map-place-address">' + svgIcon(UI.pin, 14, 1.8) + "<span>" + esc(v.address) + "</span></p>" : "") +
+      (v.address ? '<p class="map-place-address">' + svgIcon(UI.pin, 14, 1.8) + "<span>" + esc(formatPlaceAddress(v.address, cityNames[slug] || "")) + "</span></p>" : "") +
       (coords ? '<button type="button" class="copy-coords" data-coords="' + esc(coords) + '">' + svgIcon(UI.copy, 14, 1.8) + "Скопировать координаты</button>" : "") +
       (links.length ? '<div class="map-place-links">' + links.join("") + "</div>" : "") +
       '<button type="button" class="copy-link" data-share-url="' + esc(shareUrlObj.href) + '">' + svgIcon(UI.link, 14, 1.8) + "Скопировать ссылку</button>" +
