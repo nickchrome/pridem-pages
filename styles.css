@@ -1655,3 +1655,34 @@ margin-bottom: 6px;
   box-shadow: 0 2px 8px rgba(33, 28, 24, .28);
   pointer-events: none;
 }
+
+/* Fix mobile city list grid specificity so "Гид пополняется" sits cleanly under city name */
+@media (max-width: 600px) {
+  .city-directory-home .city-list :is(.city-link-published, .city-link-unpublished) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    column-gap: 12px;
+    row-gap: 2px;
+    align-items: center;
+  }
+  .city-directory-home .city-end {
+    display: contents;
+  }
+  .city-directory-home .city-name {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .city-directory-home .city-status {
+    grid-column: 1;
+    grid-row: 2;
+    text-align: left;
+    white-space: normal;
+    max-width: none;
+    margin-top: 2px;
+  }
+  .city-directory-home .city-arrow {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+}
