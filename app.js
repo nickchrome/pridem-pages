@@ -786,9 +786,10 @@ function loadYmaps21() {
   });
 }
 
-function buildPinElement({ customMarker, slug, count = 0, isNew = false, title = "" }) {
+function buildPinElement({ customMarker, slug, count = 0, isNew = false, title = "", highlight = false, label = "" }) {
   const wrap = document.createElement("div");
   wrap.className = "map-pin-wrap";
+  if (highlight) wrap.classList.add("map-pin-wrap--match");
   if (title) wrap.title = title;
 
   const pin = document.createElement("div");
@@ -817,6 +818,12 @@ function buildPinElement({ customMarker, slug, count = 0, isNew = false, title =
     newEl.className = "map-new-badge";
     newEl.textContent = "НОВАЯ";
     wrap.appendChild(newEl);
+  }
+  if (label && count <= 1) {
+    const lbl = document.createElement("span");
+    lbl.className = "map-pin-label";
+    lbl.textContent = label;
+    wrap.appendChild(lbl);
   }
   return wrap;
 }
@@ -872,6 +879,9 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
   let v21Clusterer = null;
   let v21VenueMarks = [];
   let lastZoom = defaultZoom || cityDefaultZooms[slug] || 13;
+  let isSearchActive = false;
+  let initialCam = null;
+  let focusTimer = null;
 
   const venues = [];
   for (const place of places || []) {
@@ -986,7 +996,7 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
     if (!map) return;
     for (const m of v3CafeMarkers) map.removeChild(m);
     v3CafeMarkers = [];
-    const groups = clusterItems(currentFiltered, map.zoom);
+    const groups = isSearchActive && currentFiltered.length > 0 && currentFiltered.length <= 5 ? currentFiltered.map(it => ({ items: [it], lon: it.c.lon, lat: it.c.lat })) : clusterItems(currentFiltered, map.zoom);
     for (const g of groups) {
       const single = g.items.length === 1 ? g.items[0] : null;
       const elPin = buildPinElement({
@@ -994,7 +1004,9 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
         slug,
         count: g.items.length,
         isNew: !!(single && isCafeNew(single.c)),
-        title: single ? (single.c.name || "") : ("Заведений: " + g.items.length)
+        title: single ? (single.c.name || "") : ("Заведений: " + g.items.length),
+        highlight: !!(single && isSearchActive && currentFiltered.length <= 5),
+        label: single && isSearchActive && currentFiltered.length <= 5 ? (single.c.name || "") : ""
       });
       elPin.addEventListener("click", ev => {
         ev.stopPropagation();
@@ -1048,7 +1060,7 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
         { hintContent: c.name || "", cafeIndex: i, isNew: isCafeNew(c) },
         {
           iconLayout: ymaps.templateLayoutFactory.createClass(
-            buildPinElement({ customMarker, slug, isNew: isCafeNew(c), title: c.name || "" }).outerHTML
+            buildPinElement({ customMarker, slug, isNew: isCafeNew(c), title: c.name || "", highlight: isSearchActive && items.length <= 5, label: isSearchActive && items.length <= 5 ? (c.name || "") : "" }).outerHTML
           ),
           iconShape: { type: "Circle", coordinates: [0, 0], radius: 24 }
         }
@@ -1063,6 +1075,7 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
       mode = "v3";
       const { YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapListener } = ymaps3;
       const cam = computeInitialCamera(currentFiltered, venues, slug, defaultCenter, defaultZoom);
+      initialCam = cam;
       map = new YMap(el, { location: { center: cam.center, zoom: cam.zoom }, behaviors: ["drag", "pinchZoom", "dblClick"] });
       map.addChild(new YMapDefaultSchemeLayer({}));
       map.addChild(new YMapDefaultFeaturesLayer({}));
@@ -1088,6 +1101,7 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
         .then(() => {
           mode = "v21";
           const cam = computeInitialCamera(currentFiltered, venues, slug, defaultCenter, defaultZoom);
+      initialCam = cam;
           map = new ymaps.Map(
             el,
             { center: [cam.center[1], cam.center[0]], zoom: cam.zoom, controls: [] },
@@ -1160,7 +1174,10 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
       ready.then(() => { if (map && mode === "v3") map.setLocation({ center: [found.v.lon, found.v.lat], zoom: 16, duration: 250 }); else if (map && mode === "v21") { map.container.fitToViewport(); map.setCenter([found.v.lat, found.v.lon], 16, { duration: 250 }); } syncActiveVenuePin(); });
       return true;
     },
-    update(filteredItems) {
+    update(filteredItems, opts = {}) {
+      const wasSearch = isSearchActive;
+      isSearchActive = Boolean(opts && opts.hasQuery);
+      if (el) el.classList.toggle("map-searching", isSearchActive);
       currentFiltered = filteredItems.filter(({ c }) => Number.isFinite(c.lat) && Number.isFinite(c.lon));
       ready.then(() => {
         if (!map) return;
@@ -1170,6 +1187,38 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
           v21Clusterer.removeAll();
           v21Clusterer.add(buildV21Marks(currentFiltered));
         }
+        clearTimeout(focusTimer);
+        focusTimer = setTimeout(() => {
+          if (!map) return;
+          if (isSearchActive && currentFiltered.length === 1) {
+            const c = currentFiltered[0].c;
+            if (mode === "v3") map.setLocation({ center: [c.lon, c.lat], zoom: 15, duration: 300 });
+            else if (mode === "v21") { map.container.fitToViewport(); map.setCenter([c.lat, c.lon], 15, { duration: 300 }); }
+          } else if (isSearchActive && currentFiltered.length > 1) {
+            let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+            currentFiltered.forEach(({ c }) => {
+              if (c.lon < minLon) minLon = c.lon;
+              if (c.lon > maxLon) maxLon = c.lon;
+              if (c.lat < minLat) minLat = c.lat;
+              if (c.lat > maxLat) maxLat = c.lat;
+            });
+            if (maxLon - minLon < 0.002 && maxLat - minLat < 0.002) {
+              const midLon = (minLon + maxLon) / 2;
+              const midLat = (minLat + maxLat) / 2;
+              if (mode === "v3") map.setLocation({ center: [midLon, midLat], zoom: 15, duration: 300 });
+              else if (mode === "v21") { map.container.fitToViewport(); map.setCenter([midLat, midLon], 15, { duration: 300 }); }
+            } else if (mode === "v3") {
+              const padLon = Math.max((maxLon - minLon) * 0.22, 0.004);
+              const padLat = Math.max((maxLat - minLat) * 0.22, 0.003);
+              map.setLocation({ bounds: [[minLon - padLon, minLat - padLat], [maxLon + padLon, maxLat + padLat]], duration: 300 });
+            } else if (mode === "v21") {
+              map.setBounds([[minLat, minLon], [maxLat, maxLon]], { checkZoomRange: true, zoomMargin: 56, duration: 300 });
+            }
+          } else if (!isSearchActive && wasSearch && initialCam) {
+            if (mode === "v3") map.setLocation({ center: initialCam.center, zoom: initialCam.zoom, duration: 300 });
+            else if (mode === "v21") { map.container.fitToViewport(); map.setCenter([initialCam.center[1], initialCam.center[0]], initialCam.zoom, { duration: 300 }); }
+          }
+        }, 200);
       });
     },
     togglePlaces(on) {
@@ -2103,7 +2152,7 @@ async function render() {
       if (sheetCount) {
         sheetCount.textContent = filtered.length + " " + pluralRu(filtered.length, "кофейню", "кофейни", "кофеен");
       }
-      mapCtrl.update(filtered);
+      mapCtrl.update(filtered, { hasQuery: Boolean(q) });
     }
 
     function handleTagClick(e) {
