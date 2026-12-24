@@ -90,33 +90,59 @@ function formatRuDate(iso) {
   }
 }
 
+const SINGLE_DAY_RE = /^(?:понедельник|вторник|среда|четверг|пятница|суббота|воскресенье|пн|вт|ср|чт|пт|сб|вс)$/i;
+const DAY_START_SPLIT_RE = /\s*;\s*|\s*,\s*(?=(?:пн|вт|ср|чт|пт|сб|вс|понедельник|вторник|среда|четверг|пятница|суббота|воскресенье|ежедневно|будни|выходные)(?:[\s:—–\-,.]|$))/gi;
+
+function normalizeHoursLabel(label) {
+  let s = String(label || "").trim().replace(/[\s:,;—–\-]+$/g, "").trim();
+  if (!s) return s;
+  s = s.replace(/(^|[\s—–\-,])(пн|вт|ср|чт|пт|сб|вс)(?=$|[\s—–\-,])/gi, (_, sep, d) =>
+    sep + d[0].toUpperCase() + d.slice(1).toLowerCase()
+  );
+  return s[0].toUpperCase() + s.slice(1);
+}
+
 // Group identical consecutive working hours days ("Понедельник — пятница", "Суббота — воскресенье", "Ежедневно")
 function formatGroupedHours(raw) {
   if (!raw) return "";
-  const lines = String(raw).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  if (lines.length < 2) return raw;
-  const parsed = lines.map(line => {
-    const m = line.match(/^([А-Яа-яЁёA-Za-z-]+)\s*[—–:\-]\s*(.+)$/);
-    return m ? { day: m[1].trim(), time: m[2].trim() } : null;
-  });
-  if (parsed.some(p => !p)) return raw;
-  const groups = [];
-  for (const item of parsed) {
-    const last = groups[groups.length - 1];
-    if (last && last.time === item.time) {
-      last.end = item.day;
-      last.count++;
-    } else {
-      groups.push({ start: item.day, end: item.day, time: item.time, count: 1 });
+  const lines = String(raw)
+    .split(/\r?\n/)
+    .flatMap(l => l.split(DAY_START_SPLIT_RE))
+    .map(l => l.trim().replace(/[;,]+$/g, "").trim())
+    .filter(Boolean);
+  if (!lines.length) return "";
+  if (lines.length >= 2) {
+    const parsed = lines.map(line => {
+      const m = line.match(/^([А-Яа-яЁё]+)\s*(?:[—–:\-]\s*|\s+)(\d{1,2}[:.]\d{2}.*|круглосуточно|выходной|закрыто)$/i);
+      if (!m || !SINGLE_DAY_RE.test(m[1])) return null;
+      return { day: normalizeHoursLabel(m[1]), time: m[2].trim() };
+    });
+    if (parsed.every(Boolean)) {
+      const groups = [];
+      for (const item of parsed) {
+        const last = groups[groups.length - 1];
+        if (last && last.time === item.time) {
+          last.end = item.day;
+          last.count++;
+        } else {
+          groups.push({ start: item.day, end: item.day, time: item.time, count: 1 });
+        }
+      }
+      if (groups.length === 1 && groups[0].count >= 7) {
+        return "Ежедневно " + groups[0].time;
+      }
+      return groups
+        .map(g => (g.count === 1 ? g.start : g.start + " — " + (g.end.length <= 2 ? g.end : g.end.toLocaleLowerCase("ru"))) + " " + g.time)
+        .join("\n");
     }
   }
-  if (groups.length === 1 && groups[0].count >= 7) {
-    return "Ежедневно " + groups[0].time;
-  }
-  return groups
-    .map(g => (g.count === 1 ? g.start : g.start + " — " + g.end.toLocaleLowerCase("ru")) + " " + g.time)
-    .join("\n");
+  return lines.map(line => {
+    const m = line.match(/^(.+?)\s+(\d{1,2}[:.]\d{2}.*|круглосуточно|выходной|закрыто)$/i);
+    if (m) return normalizeHoursLabel(m[1]) + " " + m[2].trim();
+    return line;
+  }).join("\n");
 }
+
 
 const NEW_BADGE_DAYS = 30;
 function isCafeNew(c) {
