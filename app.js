@@ -1629,9 +1629,51 @@ function estimateReadMinutes(art) {
 
 const JOURNAL_COVERS = {"kubanskie-vkusy": "<svg class=\"news-cover\" viewBox=\"0 0 720 320\" role=\"img\" aria-label=\"Редакционная иллюстрация: Кубанский кофе: от айвы до щавеля\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"720\" height=\"320\" fill=\"#e5bd79\"></rect><circle cx=\"360\" cy=\"160\" r=\"145\" fill=\"#fff0d6\" opacity=\".35\"></circle><path d=\"M40 32h640v256H40z\" fill=\"none\" stroke=\"#563526\" opacity=\".25\"></path><circle cx=\"238\" cy=\"158\" r=\"63\" fill=\"#d89a39\"></circle><path d=\"M238 95q-8-35 42-49q-8 39-42 49\" fill=\"#62734b\"></path><circle cx=\"418\" cy=\"186\" r=\"48\" fill=\"#9b413e\"></circle><circle cx=\"465\" cy=\"152\" r=\"35\" fill=\"#b5504b\"></circle><path d=\"M418 138q0-60 47-79M465 117q8-30 30-42\" fill=\"none\" stroke=\"#62734b\" stroke-width=\"7\"></path><text x=\"54\" y=\"276\" fill=\"#563526\" font-size=\"11\" font-weight=\"600\" letter-spacing=\"2\">ПРИДЁМ · КРАСНОДАР</text></svg>", "neobychnye-napitki": "<svg class=\"news-cover\" viewBox=\"0 0 720 320\" role=\"img\" aria-label=\"Редакционная иллюстрация: Самые необычные авторские напитки Краснодара\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"720\" height=\"320\" fill=\"#dfa16e\"></rect><circle cx=\"360\" cy=\"160\" r=\"145\" fill=\"#fff0d6\" opacity=\".35\"></circle><path d=\"M40 32h640v256H40z\" fill=\"none\" stroke=\"#563526\" opacity=\".25\"></path><ellipse cx=\"360\" cy=\"180\" rx=\"125\" ry=\"78\" fill=\"#c56c32\"></ellipse><ellipse cx=\"360\" cy=\"180\" rx=\"62\" ry=\"78\" fill=\"#e38d45\"></ellipse><ellipse cx=\"360\" cy=\"112\" rx=\"91\" ry=\"28\" fill=\"#fff0d6\"></ellipse><ellipse cx=\"360\" cy=\"114\" rx=\"67\" ry=\"18\" fill=\"#8e532e\"></ellipse><path d=\"M353 86q-24-25 8-46\" fill=\"none\" stroke=\"#563526\" stroke-width=\"5\" stroke-linecap=\"round\"></path><text x=\"54\" y=\"276\" fill=\"#563526\" font-size=\"11\" font-weight=\"600\" letter-spacing=\"2\">ПРИДЁМ · КРАСНОДАР</text></svg>", "hodzicha": "<svg class=\"news-cover\" viewBox=\"0 0 720 320\" role=\"img\" aria-label=\"Редакционная иллюстрация: Ходзича — новая альтернатива матче\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"720\" height=\"320\" fill=\"#a8b18c\"></rect><circle cx=\"360\" cy=\"160\" r=\"145\" fill=\"#fff0d6\" opacity=\".35\"></circle><path d=\"M40 32h640v256H40z\" fill=\"none\" stroke=\"#563526\" opacity=\".25\"></path><path d=\"M235 126h250l-27 90q-13 42-98 42t-98-42z\" fill=\"#f3e5cc\" stroke=\"#563526\" stroke-width=\"3\"></path><ellipse cx=\"360\" cy=\"126\" rx=\"125\" ry=\"30\" fill=\"#855d3f\"></ellipse><path d=\"M330 127q35-40 70 0q-35 35-70 0\" fill=\"#dfc6a1\"></path><path d=\"M480 65q40-43 92-26q-20 47-92 26M478 65q-13-41-55-40q10 40 55 40\" fill=\"#64734a\"></path><text x=\"54\" y=\"276\" fill=\"#563526\" font-size=\"11\" font-weight=\"600\" letter-spacing=\"2\">ПРИДЁМ · КРАСНОДАР</text></svg>", "vkus-detstva": "<svg class=\"news-cover\" viewBox=\"0 0 720 320\" role=\"img\" aria-label=\"Редакционная иллюстрация: Кофе со вкусом детства\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"720\" height=\"320\" fill=\"#e7c7a1\"></rect><circle cx=\"360\" cy=\"160\" r=\"145\" fill=\"#fff0d6\" opacity=\".35\"></circle><path d=\"M40 32h640v256H40z\" fill=\"none\" stroke=\"#563526\" opacity=\".25\"></path><circle cx=\"265\" cy=\"190\" r=\"76\" fill=\"#b97b48\" stroke=\"#563526\" stroke-width=\"3\"></circle><circle cx=\"230\" cy=\"160\" r=\"9\" fill=\"#71462b\"></circle><circle cx=\"282\" cy=\"155\" r=\"9\" fill=\"#71462b\"></circle><circle cx=\"250\" cy=\"215\" r=\"9\" fill=\"#71462b\"></circle><circle cx=\"299\" cy=\"207\" r=\"9\" fill=\"#71462b\"></circle><circle cx=\"220\" cy=\"195\" r=\"9\" fill=\"#71462b\"></circle><path d=\"M386 122h105v93q0 35-52 35t-53-35z\" fill=\"#fff0d6\" stroke=\"#563526\" stroke-width=\"3\"></path><path d=\"M491 140q65-12 45 40q-8 20-45 18\" fill=\"none\" stroke=\"#563526\" stroke-width=\"9\"></path><ellipse cx=\"439\" cy=\"122\" rx=\"53\" ry=\"15\" fill=\"#926247\"></ellipse><text x=\"54\" y=\"276\" fill=\"#563526\" font-size=\"11\" font-weight=\"600\" letter-spacing=\"2\">ПРИДЁМ · КРАСНОДАР</text></svg>", "kofeynaya-stolitsa-yuga": "<svg class=\"news-cover\" viewBox=\"0 0 720 320\" role=\"img\" aria-label=\"Редакционная иллюстрация: Краснодар — кофейная столица Юга?\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"720\" height=\"320\" fill=\"#d4ac64\"></rect><circle cx=\"360\" cy=\"160\" r=\"145\" fill=\"#fff0d6\" opacity=\".35\"></circle><path d=\"M40 32h640v256H40z\" fill=\"none\" stroke=\"#563526\" opacity=\".25\"></path><path d=\"M150 250V146h75v104m20 0V104h75v146m22 0V73h75v177m22 0V132h80v118m20 0V167h55v83\" fill=\"none\" stroke=\"#563526\" stroke-width=\"8\"></path><path d=\"M155 250h440\" stroke=\"#563526\" stroke-width=\"4\"></path><circle cx=\"380\" cy=\"45\" r=\"18\" fill=\"#fff0d6\"></circle><path d=\"M175 166h25m65-42h35m63-30h35m62 58h39\" stroke=\"#fff0d6\" stroke-width=\"8\"></path><text x=\"54\" y=\"276\" fill=\"#563526\" font-size=\"11\" font-weight=\"600\" letter-spacing=\"2\">ПРИДЁМ · КРАСНОДАР</text></svg>", "kofe-v-dzhezve": "<svg class=\"news-cover\" viewBox=\"0 0 720 320\" role=\"img\" aria-label=\"Редакционная иллюстрация: Кофе в джезве: где искать в Краснодаре\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"720\" height=\"320\" fill=\"#c8a188\"></rect><circle cx=\"360\" cy=\"160\" r=\"145\" fill=\"#fff0d6\" opacity=\".35\"></circle><path d=\"M40 32h640v256H40z\" fill=\"none\" stroke=\"#563526\" opacity=\".25\"></path><path d=\"M289 112h92l-15 47 43 75q-75 38-150 0l44-75z\" fill=\"#ad6848\" stroke=\"#563526\" stroke-width=\"4\"></path><path d=\"M378 154l139-70\" stroke=\"#563526\" stroke-width=\"19\" stroke-linecap=\"round\"></path><ellipse cx=\"335\" cy=\"112\" rx=\"46\" ry=\"12\" fill=\"#633825\"></ellipse><path d=\"M321 87q-25-24 0-48m34 48q25-24 0-48\" fill=\"none\" stroke=\"#fff0d6\" stroke-width=\"5\" stroke-linecap=\"round\"></path><text x=\"54\" y=\"276\" fill=\"#563526\" font-size=\"11\" font-weight=\"600\" letter-spacing=\"2\">ПРИДЁМ · КРАСНОДАР</text></svg>", "osennie-menu": "<svg class=\"news-cover\" viewBox=\"0 0 720 320\" role=\"img\" aria-label=\"Редакционная иллюстрация: Сезонные меню кофеен: осень 2026\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"720\" height=\"320\" fill=\"#d8c6a4\"></rect><circle cx=\"360\" cy=\"160\" r=\"145\" fill=\"#fff0d6\" opacity=\".35\"></circle><path d=\"M40 32h640v256H40z\" fill=\"none\" stroke=\"#563526\" opacity=\".25\"></path><rect x=\"248\" y=\"52\" width=\"224\" height=\"230\" rx=\"8\" fill=\"#fff0d6\" stroke=\"#563526\" stroke-width=\"3\"></rect><path d=\"M277 100h166m-166 35h110m-110 35h166m-166 35h110m-110 35h166\" stroke=\"#a57f59\" stroke-width=\"5\" stroke-linecap=\"round\"></path><circle cx=\"456\" cy=\"218\" r=\"48\" fill=\"#96694a\" stroke=\"#fff0d6\" stroke-width=\"9\"></circle><path d=\"M444 220q12-25 26 0q-13 22-26 0\" fill=\"#fff0d6\"></path><text x=\"54\" y=\"276\" fill=\"#563526\" font-size=\"11\" font-weight=\"600\" letter-spacing=\"2\">ПРИДЁМ · КРАСНОДАР</text></svg>", "coffee-hopping": "<svg class=\"news-cover\" viewBox=\"0 0 720 320\" role=\"img\" aria-label=\"Редакционная иллюстрация: Кофе-хоппинг: четыре кофейни, одна прогулка\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"720\" height=\"320\" fill=\"#c9c6a2\"></rect><circle cx=\"360\" cy=\"160\" r=\"145\" fill=\"#fff0d6\" opacity=\".35\"></circle><path d=\"M40 32h640v256H40z\" fill=\"none\" stroke=\"#563526\" opacity=\".25\"></path><path d=\"M145 220Q212 63 306 162T465 117T578 215\" fill=\"none\" stroke=\"#563526\" stroke-width=\"5\" stroke-dasharray=\"9 12\" stroke-linecap=\"round\"></path><g><circle cx=\"145\" cy=\"220\" r=\"22\" fill=\"#fff0d6\" stroke=\"#563526\" stroke-width=\"3\"></circle><circle cx=\"145\" cy=\"220\" r=\"6\" fill=\"#563526\"></circle></g><g><circle cx=\"265\" cy=\"140\" r=\"22\" fill=\"#fff0d6\" stroke=\"#563526\" stroke-width=\"3\"></circle><circle cx=\"265\" cy=\"140\" r=\"6\" fill=\"#563526\"></circle></g><g><circle cx=\"420\" cy=\"158\" r=\"22\" fill=\"#fff0d6\" stroke=\"#563526\" stroke-width=\"3\"></circle><circle cx=\"420\" cy=\"158\" r=\"6\" fill=\"#563526\"></circle></g><g><circle cx=\"525\" cy=\"113\" r=\"22\" fill=\"#fff0d6\" stroke=\"#563526\" stroke-width=\"3\"></circle><circle cx=\"525\" cy=\"113\" r=\"6\" fill=\"#563526\"></circle></g><g><circle cx=\"578\" cy=\"215\" r=\"22\" fill=\"#fff0d6\" stroke=\"#563526\" stroke-width=\"3\"></circle><circle cx=\"578\" cy=\"215\" r=\"6\" fill=\"#563526\"></circle></g><text x=\"54\" y=\"276\" fill=\"#563526\" font-size=\"11\" font-weight=\"600\" letter-spacing=\"2\">ПРИДЁМ · КРАСНОДАР</text></svg>"};
 
+function journalImagePosition(img) {
+  const px = Number.isFinite(Number(img?.positionX)) ? Number(img.positionX) : 50;
+  const py = Number.isFinite(Number(img?.positionY)) ? Number(img.positionY) : 50;
+  return "object-fit:cover;object-position:" + px + "% " + py + "%";
+}
+
+function journalFigureHtml(img) {
+  if (!img || !img.src) return "";
+  const creditParts = [img.credit, img.source].filter(Boolean).join(" · ");
+  const hasCaption = Boolean(img.caption || creditParts);
+  return (
+    '<figure class="journal-photo">' +
+      '<div class="journal-photo-frame">' +
+        '<img src="' + esc(asset(img.src)) + '" alt="' + esc(img.alt || "") + '" loading="lazy" style="' + journalImagePosition(img) + '"/>' +
+      "</div>" +
+      (hasCaption
+        ? "<figcaption>" +
+            (img.caption ? '<span class="journal-photo-caption">' + esc(img.caption) + "</span>" : "") +
+            (creditParts ? '<span class="journal-photo-credit">' + esc(creditParts) + "</span>" : "") +
+          "</figcaption>"
+        : "") +
+    "</figure>"
+  );
+}
+
 function articleCoverHtml(art, cityName, showCaption = false) {
   if (art.cover?.src || typeof art.cover === "string") {
-    return '<img class="news-cover" src="' + esc(asset(art.cover)) + '" alt="' + esc(art.title || "") + '" loading="lazy"/>';
+    const src = typeof art.cover === "string" ? art.cover : art.cover.src;
+    const alt = (typeof art.cover === "object" && art.cover?.alt) ? art.cover.alt : (art.title || "");
+    const style = typeof art.cover === "object" ? ' style="' + journalImagePosition(art.cover) + '"' : ' style="object-fit:cover"';
+    const imgHtml = '<img class="news-cover" src="' + esc(asset(src)) + '" alt="' + esc(alt) + '" loading="lazy"' + style + "/>";
+    if (!showCaption) return imgHtml;
+    const caption = typeof art.cover === "object" ? art.cover.caption : "";
+    const creditParts = typeof art.cover === "object" ? [art.cover.credit, art.cover.source].filter(Boolean).join(" · ") : "";
+    return (
+      '<figure class="news-hero-figure">' +
+        '<div class="news-hero-frame">' + imgHtml + "</div>" +
+        (caption || creditParts
+          ? '<figcaption class="news-credit">' +
+              (caption ? '<span class="news-credit-caption">' + esc(caption) + "</span>" : "") +
+              (creditParts ? '<span class="news-credit-source">' + esc(creditParts) + "</span>" : "") +
+            "</figcaption>"
+          : "") +
+      "</figure>"
+    );
   }
   const exactSvg = JOURNAL_COVERS[art.slug] || JOURNAL_COVERS[art.legacyArt];
   const bg = art.legacyColor || "#e5bd79";
@@ -1645,6 +1687,7 @@ function articleCoverHtml(art, cityName, showCaption = false) {
   );
   return svgHtml + (showCaption ? '<div class="news-credit">Редакционная иллюстрация, не фотография напитка или заведения.</div>' : "");
 }
+
 function renderRuns(runs) {
   if (!Array.isArray(runs)) return "";
   return runs
@@ -1667,13 +1710,29 @@ function renderJournal(data, slug, extra) {
     const art = articles.find(a => a.slug === extra);
     if (!art) { location.replace(new URL(slug + "/news/", ROOT).href); return; }
     const readMin = estimateReadMinutes(art);
+    const category = Array.isArray(art.categories) && art.categories[0] ? art.categories[0] : "";
     const blocksHtml = (art.blocks || [])
       .map(b => {
         if (b.type === "heading") return "<h2>" + renderRuns(b.runs) + "</h2>";
         if (b.type === "quote") return "<blockquote>" + renderRuns(b.runs) + "</blockquote>";
+        if (b.type === "divider") return "<hr/>";
         if (b.type === "list" && Array.isArray(b.items)) {
           return "<ul>" + b.items.map(it => "<li>" + renderRuns(it) + "</li>").join("") + "</ul>";
         }
+        if (b.type === "ordered-list" && Array.isArray(b.items)) {
+          return "<ol>" + b.items.map(it => "<li>" + renderRuns(it) + "</li>").join("") + "</ol>";
+        }
+        if (b.type === "image" && b.image) {
+          return journalFigureHtml(b.image);
+        }
+        if (b.type === "gallery" && Array.isArray(b.images)) {
+          return '<div class="journal-gallery">' + b.images.map(journalFigureHtml).join("") + "</div>";
+        }
+        if (b.type === "cafe" && b.id) {
+          const cSlug = b.city || slug;
+          return '<p class="journal-cafe"><a href="' + esc(new URL(cSlug + "/?coffee=" + encodeURIComponent(b.id) + "#explore", ROOT).href) + '">Кофейня «' + esc(b.name || b.id) + "» →</a></p>";
+        }
+        if (!Array.isArray(b.runs) || !b.runs.length) return "";
         return "<p>" + renderRuns(b.runs) + "</p>";
       })
       .join("");
@@ -1692,7 +1751,7 @@ function renderJournal(data, slug, extra) {
           related.map(r =>
             '<article class="news-card news-card-compact">' +
               '<a href="' + esc(new URL(slug + "/news/" + encodeURIComponent(r.slug) + "/", ROOT).href) + '">' +
-                articleCoverHtml(r, cityName, false) +
+                '<div class="news-card-media">' + articleCoverHtml(r, cityName, false) + "</div>" +
                 '<div class="news-card-copy">' +
                   (r.date ? '<div class="news-meta"><time datetime="' + esc(r.date) + '">' + esc(formatRuDate(r.date)) + " г.</time></div>" : "") +
                   "<h3>" + esc(r.title) + "</h3>" +
@@ -1709,6 +1768,7 @@ function renderJournal(data, slug, extra) {
       '<main class="news-main">' +
         '<article class="news-detail">' +
           '<div class="news-meta">' +
+            (category ? '<span class="news-kicker">' + esc(category) + "</span>" : "") +
             (art.date ? '<time datetime="' + esc(art.date) + '">' + esc(formatRuDate(art.date)) + " г.</time>" : "") +
             "<span>" + readMin + " мин чтения</span>" +
             (art.author ? "<span>" + esc(art.author) + "</span>" : "") +
@@ -1751,19 +1811,28 @@ function renderJournal(data, slug, extra) {
       '<a class="news-back" href="' + esc(new URL(slug + "/", ROOT).href) + '">← К кофейням города</a>' +
       '<div class="news-intro"><h1>Журнал</h1><p>О кофе, людях, местах и городской культуре</p></div>' +
       (articles.length
-        ? '<div class="news-grid">' +
-            articles.map(art =>
-              '<article class="news-card">' +
-                '<a href="' + esc(new URL(slug + "/news/" + encodeURIComponent(art.slug) + "/", ROOT).href) + '">' +
-                  articleCoverHtml(art, cityName, false) +
-                  '<div class="news-card-copy">' +
-                    (art.date ? '<div class="news-meta"><time datetime="' + esc(art.date) + '">' + esc(formatRuDate(art.date)) + " г.</time></div>" : "") +
-                    "<h2>" + esc(art.title) + "</h2>" +
-                    (art.description ? "<p>" + esc(art.description) + "</p>" : "") +
-                  "</div>" +
-                "</a>" +
-              "</article>"
-            ).join("") +
+        ? '<div class="news-grid news-grid-unified">' +
+            articles.map(art => {
+              const cat = Array.isArray(art.categories) && art.categories[0] ? art.categories[0] : "";
+              const rMin = estimateReadMinutes(art);
+              return (
+                '<article class="news-card">' +
+                  '<a href="' + esc(new URL(slug + "/news/" + encodeURIComponent(art.slug) + "/", ROOT).href) + '">' +
+                    '<div class="news-card-media">' + articleCoverHtml(art, cityName, false) + "</div>" +
+                    '<div class="news-card-copy">' +
+                      '<div class="news-meta">' +
+                        (cat ? '<span class="news-kicker">' + esc(cat) + "</span>" : "") +
+                        (art.date ? '<time datetime="' + esc(art.date) + '">' + esc(formatRuDate(art.date)) + " г.</time>" : "") +
+                        "<span>" + rMin + " мин</span>" +
+                      "</div>" +
+                      "<h2>" + esc(art.title) + "</h2>" +
+                      (art.description ? "<p>" + esc(art.description) + "</p>" : "") +
+                      '<span class="news-read-more">Читать →</span>' +
+                    "</div>" +
+                  "</a>" +
+                "</article>"
+              );
+            }).join("") +
           "</div>"
         : '<p class="empty">Материалы журнала скоро появятся.</p>') +
     "</main>" +
