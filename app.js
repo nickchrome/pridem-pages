@@ -522,7 +522,7 @@ function sortCities(cities) {
 
 function cityLinkHtml(city) {
   const color = city.color || cityColors[city.slug] || "#562510";
-  const status = city.template ? '<span class="city-status">Гид пополняется</span>' : "";
+  const status = city.status === "filling" ? '<span class="city-status">Гид пополняется</span>' : "";
   return (
     "<li>" +
       '<a href="' + esc(city.slug) + '/" class="city-link-published" style="--city-accent:' + esc(color) + '">' +
@@ -1940,8 +1940,8 @@ async function render() {
           suggestSectionHtml() +
         "</main>" +
         guideFooterHtml({ city: cityName }) +
-        '<dialog id="cafe-dialog" class="cafe-dialog" aria-label="Карточка кофейни"></dialog>' +
-        '<dialog id="photo-lightbox" class="photo-lightbox" aria-label="Просмотр фото">' +
+        '<dialog id="cafe-dialog" class="cafe-dialog" tabindex="-1" aria-label="Карточка кофейни"></dialog>' +
+        '<dialog id="photo-lightbox" class="photo-lightbox" tabindex="-1" aria-label="Просмотр фото">' +
           '<button type="button" class="lightbox-close" aria-label="Закрыть фото">' + svgIcon(UI.x, 22, 2) + "</button>" +
           '<img id="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""/>' +
         "</dialog>" +
@@ -2060,7 +2060,7 @@ async function render() {
         .filter(Boolean);
       slide = 0;
       dialog.innerHTML = cafeDetailsHtml(cafe, list, slug);
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.open) { dialog.showModal(); dialog.focus({ preventScroll: true }); }
       if (pushUrl && cafe.id) {
         const url = new URL(location.href);
         url.searchParams.delete("cafe");
@@ -2217,6 +2217,7 @@ async function render() {
         if (slides.length && lightbox && lightboxImg) {
           lightboxImg.src = asset(slides[slide]);
           lightbox.showModal();
+          lightbox.focus({ preventScroll: true });
         }
         return;
       }
