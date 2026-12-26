@@ -1994,3 +1994,49 @@ margin-bottom: 6px;
     transform: none;
   }
 }
+
+
+/* City-specific cafe icon for route maps and legends */
+.walk-map-pin.cafe.has-icon span {
+  background: var(--paper) !important;
+  border: 1.5px solid var(--accent) !important;
+  width: 34px;
+  height: 34px;
+  padding: 4px;
+  font-size: 0;
+  overflow: hidden;
+}
+.walk-map-pin.cafe.has-icon span img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.walk-map-legend i.cafe.has-icon {
+  background: var(--paper) !important;
+  border: 1.5px solid var(--accent) !important;
+  width: 22px;
+  height: 22px;
+  padding: 2px;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  flex: none;
+}
+.walk-map-legend i.cafe.has-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+@media (max-width: 760px) {
+  .walk-map-pin.cafe.has-icon span {
+    width: 30px;
+    height: 30px;
+    padding: 3px;
+  }
+  .walk-map-legend i.cafe.has-icon {
+    width: 20px;
+    height: 20px;
+  }
+}

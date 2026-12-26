@@ -1333,18 +1333,32 @@ function walkLegMinutes(entry, stops, idx) {
   return 0;
 }
 
+function walkCafeMarkerSrc(data, slug) {
+  const custom = data?.artwork?.marker;
+  if (custom) return asset(custom);
+  if (slug === "cheboksary") return new URL("assets/coffee-ornament-pin.webp", ROOT).href;
+  return new URL("assets/coffee-marker-neutral.svg", ROOT).href;
+}
+
 function initWalkMap(el, entry, accent, opts = {}) {
   const walk = entry.walk || entry;
-  const stops = walk.stops || entry.stops || [];
+  const stops = (Array.isArray(entry.stops) && entry.stops.length ? entry.stops : walk.stops) || [];
+  const cafeById = opts.cafeById || null;
+  const cafeMarkerSrc = opts.cafeMarkerSrc || "";
   const pathCoords = extractWalkPathCoords(entry, stops);
   const stopPts = stops
-    .map((s, idx) => ({
-      idx: idx + 1,
-      name: s.name || (s.type === "cafe" ? "Кофейня" : "Достопримечательность " + (idx + 1)),
-      lon: Array.isArray(s.coordinates) ? Number(s.coordinates[0]) : NaN,
-      lat: Array.isArray(s.coordinates) ? Number(s.coordinates[1]) : NaN,
-      isCafe: s.type === "cafe"
-    }))
+    .map((s, idx) => {
+      const linked = s.cafeId && cafeById ? cafeById.get(s.cafeId) : null;
+      const lon = Array.isArray(s.coordinates) ? Number(s.coordinates[0]) : (linked ? Number(linked.lon) : NaN);
+      const lat = Array.isArray(s.coordinates) ? Number(s.coordinates[1]) : (linked ? Number(linked.lat) : NaN);
+      return {
+        idx: idx + 1,
+        name: s.name || linked?.name || (s.type === "cafe" ? "Кофейня" : "Достопримечательность " + (idx + 1)),
+        lon,
+        lat,
+        isCafe: s.type === "cafe"
+      };
+    })
     .filter(pt => Number.isFinite(pt.lon) && Number.isFinite(pt.lat));
   if (!pathCoords.length && !stopPts.length) { el.closest(".walk-section")?.remove(); return; }
 
@@ -1395,10 +1409,12 @@ function initWalkMap(el, entry, accent, opts = {}) {
       stopPts.forEach(pt => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "walk-map-pin" + (pt.isCafe ? " cafe" : "");
+        btn.className = "walk-map-pin" + (pt.isCafe ? " cafe" + (cafeMarkerSrc ? " has-icon" : "") : "");
         btn.title = pt.name;
         btn.setAttribute("aria-label", pt.idx + ". " + pt.name);
-        btn.innerHTML = "<span>" + pt.idx + "</span>";
+        btn.innerHTML = pt.isCafe && cafeMarkerSrc
+          ? '<span><img src="' + esc(cafeMarkerSrc) + '" alt=""/></span>'
+          : "<span>" + pt.idx + "</span>";
         btn.addEventListener("click", () => {
           setActivePicker(pt.idx);
           map.update({ location: { center: [pt.lon, pt.lat], zoom: 16, duration: 300 } });
@@ -1451,7 +1467,8 @@ function renderRoutes(data, slug, extra, journalOn) {
     const entry = entries.find(w => (w.walk || w).slug === extra);
     if (!entry) { location.replace(new URL(slug + "/routes/", ROOT).href); return; }
     const walk = entry.walk || entry;
-    const stops = walk.stops || entry.stops || [];
+    const stops = (Array.isArray(entry.stops) && entry.stops.length ? entry.stops : walk.stops) || [];
+    const cafeMarkerSrc = walkCafeMarkerSrc(data, slug);
     document.title = walk.title + " — " + cityName + " — Придём"; const cafeStopsCount = stops.filter(s => s.type === "cafe").length;
     const dist = walkDistanceLabel(entry);
     const summaryText = walk.description || walk.summary || "";
@@ -1497,9 +1514,12 @@ function renderRoutes(data, slug, extra, journalOn) {
               (s.description ? "<p>" + esc(s.description) + "</p>" : "") +
               (cafeHref ? '<a class="walk-text-link" href="' + esc(cafeHref) + '">Подробнее о кофейне</a>' : "") +
             "</div>" +
-            (s.photo?.src
-              ? '<figure class="walk-photo"><div class="walk-photo-frame"><img src="' + esc(asset(s.photo.src)) + '" alt="' + esc(s.photo.alt || stopTitle) + '" loading="lazy"' + fitAttr + "/></div>" + walkPhotoCaptionHtml(s.photo) + "</figure>"
-              : "<div></div>") +
+            ((() => {
+              const photoSrc = s.photo?.src || (s.type === "cafe" ? linkedCafe?.photos?.[0] : "") || "";
+              return photoSrc
+                ? '<figure class="walk-photo"><div class="walk-photo-frame"><img src="' + esc(asset(photoSrc)) + '" alt="' + esc(s.photo?.alt || stopTitle) + '" loading="lazy"' + fitAttr + "/></div>" + walkPhotoCaptionHtml(s.photo) + "</figure>"
+                : "<div></div>";
+            })()) +
           "</div>" +
           legHtml +
         "</li>"
@@ -1544,7 +1564,7 @@ function renderRoutes(data, slug, extra, journalOn) {
               '<p class="walk-map-source">Пешеходный путь рассчитан по данным OpenStreetMap</p>' +
             "</div>" +
             '<div class="walk-map-legend">' +
-              '<span><i class="cafe"></i>Кофейни</span>' +
+              '<span><i class="cafe has-icon"><img src="' + esc(cafeMarkerSrc) + '" alt=""/></i>Кофейни</span>' +
               '<span><i class="sight"></i>Достопримечательности</span>' +
               '<div class="walk-map-picker" id="walk-map-picker">' + pickerBtnsHtml + "</div>" +
             "</div>" +
@@ -1566,7 +1586,9 @@ function renderRoutes(data, slug, extra, journalOn) {
     if (mapEl) {
       initWalkMap(mapEl, entry, accent, {
         resetBtn: document.getElementById("walk-map-reset"),
-        pickerEl: document.getElementById("walk-map-picker")
+        pickerEl: document.getElementById("walk-map-picker"),
+        cafeById,
+        cafeMarkerSrc
       });
     }
     return;
@@ -1584,7 +1606,7 @@ function renderRoutes(data, slug, extra, journalOn) {
         ? '<div class="walks-list">' +
             entries.map(entry => {
               const w = entry.walk || entry;
-              const stops = w.stops || entry.stops || [];
+              const stops = (Array.isArray(entry.stops) && entry.stops.length ? entry.stops : w.stops) || [];
               const cafeCount = stops.filter(s => s.type === "cafe").length;
               const dist = walkDistanceLabel(entry);
               return (
