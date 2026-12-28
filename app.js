@@ -558,8 +558,8 @@ function cafeCardHtml(c, origIdx, displayNum) {
     '<article id="' + esc(c.id || "cafe-" + origIdx) + '" class="coffee-card" data-cafe-index="' + origIdx + '">' +
       '<button type="button" class="photo-button" data-open-cafe="' + origIdx + '" aria-label="Подробнее: ' + esc(name) + '">' +
         (first
-          ? '<img alt="' + esc(name) + '" loading="lazy" class="pridem-photo" src="' + esc(asset(first)) + '" decoding="async"/>'
-          : '<img alt="" class="pridem-photo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"/>') +
+          ? '<img alt="' + esc(name) + '" width="960" height="720" loading="' + (displayNum < 4 ? "eager" : "lazy") + '"' + (displayNum === 0 ? ' fetchpriority="high"' : "") + ' class="pridem-photo" src="' + esc(asset(first)) + '" decoding="async"/>'
+          : '<img alt="" width="960" height="720" class="pridem-photo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"/>') +
         '<span class="photo-number">' + numStr + "</span>" +
       "</button>" +
       '<div class="coffee-info">' +
@@ -1976,7 +1976,7 @@ async function render() {
               '<img class="hero-monument" src="' + esc(monumentSrc(data)) + '" alt="" style="object-fit:contain" fetchpriority="high" onerror="this.style.display=\'none\'"/>' +
             "</a>" +
             '<div class="eyebrow guide-caption"><span></span>Независимый городской гид</div>' +
-            '<div class="hero-row"><h1 aria-label="Кофейни ' + esc(cityName) + '"><span>Кофейни</span><span>' + esc(cityName) + "</span></h1></div>" +
+            (() => { const gm = { cheboksary: "Чебоксар", "5gorsk": "Пятигорска", novoross: "Новороссийска", voronezh: "Воронежа", krasnodar: "Краснодара" }; const cg = gm[slug] || cityName; return '<div class="hero-row"><h1 aria-label="Кофейни ' + esc(cg) + '"><span>Кофейни</span><span>' + esc(cg) + "</span></h1></div>"; })() +
           "</section>" +
           '<section id="explore" class="explore" tabindex="-1" aria-labelledby="catalog-heading">' +
             '<h2 id="catalog-heading" tabindex="-1" class="catalog-heading">Каталог кофеен</h2>' +
@@ -2002,6 +2002,7 @@ async function render() {
                   '<dialog id="mobile-features" class="features-sheet" aria-labelledby="mobile-features-title">' +
                     '<div class="sheet-heading">' +
                       '<h2 id="mobile-features-title">Особенности</h2>' +
+                      '<button type="button" class="sheet-reset" id="mobile-filter-reset" hidden>Сбросить</button>' +
                       '<button type="button" class="sheet-close" aria-label="Закрыть особенности">' + svgIcon(UI.x, 22, 2) + "</button>" +
                     "</div>" +
                     '<div class="sheet-scroll"><div class="tags" id="mobile-tags" role="group" aria-label="Особенности кофеен">' + tagButtonsHtml + "</div></div>" +
@@ -2013,6 +2014,7 @@ async function render() {
                 '<div class="feature-row" id="desktop-tags" role="group" aria-label="Особенности кофеен">' +
                   desktopTagGroupsHtml +
                 "</div>" +
+                '<button type="button" id="filter-reset" class="filter-reset" hidden>Сбросить фильтры</button>' +
               "</div>" +
             "</div>" +
             '<div class="map-layout" id="map-section"' + (currentView === "list" ? " hidden" : "") + ">" +
@@ -2212,6 +2214,24 @@ async function render() {
       }
     });
 
+    const filterResetBtn = document.getElementById("filter-reset");
+    const mobileResetBtn = document.getElementById("mobile-filter-reset");
+    (() => {
+      const sp = new URLSearchParams(location.search);
+      const initQ = sp.get("q");
+      if (initQ && input) input.value = initQ;
+      const initTags = sp.get("tags");
+      if (initTags) initTags.split(",").map(s => s.trim()).filter(Boolean).forEach(t => activeTags.add(t));
+    })();
+
+    function syncFilterUrl() {
+      const u = new URL(location.href);
+      const rawQ = (input.value || "").trim();
+      if (rawQ) u.searchParams.set("q", rawQ); else u.searchParams.delete("q");
+      if (activeTags.size) u.searchParams.set("tags", [...activeTags].join(",")); else u.searchParams.delete("tags");
+      if (u.href !== location.href) history.replaceState(null, "", u.pathname + u.search + u.hash);
+    }
+
     function syncTagButtons() {
       document.querySelectorAll("#desktop-tags button[data-tag], #mobile-tags button[data-tag]").forEach(b => {
         const on = activeTags.has(b.dataset.tag);
@@ -2219,10 +2239,29 @@ async function render() {
         b.setAttribute("aria-pressed", String(on));
       });
       if (mobileBadge) mobileBadge.textContent = activeTags.size ? " (" + activeTags.size + ")" : "";
+      const hasAny = activeTags.size > 0 || Boolean((input.value || "").trim());
+      if (filterResetBtn) filterResetBtn.hidden = !hasAny;
+      if (mobileResetBtn) mobileResetBtn.hidden = activeTags.size === 0;
     }
+
+    function resetAllFilters() {
+      activeTags.clear();
+      if (input) input.value = "";
+      syncTagButtons();
+      applyFilters();
+    }
+
+    filterResetBtn?.addEventListener("click", resetAllFilters);
+    mobileResetBtn?.addEventListener("click", () => {
+      activeTags.clear();
+      syncTagButtons();
+      applyFilters();
+    });
 
     function applyFilters() {
       const q = (input.value || "").trim().toLocaleLowerCase("ru");
+      syncTagButtons();
+      syncFilterUrl();
       const filtered = list
         .map((c, i) => ({ c, i }))
         .filter(({ c }) => {
@@ -2237,7 +2276,7 @@ async function render() {
       lastFilteredCount = filtered.length;
       grid.innerHTML = filtered.length
         ? filtered.map(({ c, i }, idx) => cafeCardHtml(c, i, idx)).join("")
-        : '<p class="empty">По выбранным фильтрам ничего не найдено.</p>';
+        : '<div class="empty"><p>По выбранным фильтрам ничего не найдено.</p><button type="button" class="filter-reset" data-reset-filters>Сбросить фильтры</button></div>';
 
       if (resultCount) resultCount.innerHTML = resultsLabel(filtered.length, currentView);
       if (sheetCount) {
@@ -2292,8 +2331,11 @@ async function render() {
         document.getElementById("explore")?.scrollIntoView({ behavior: "smooth" });
         return;
       }
+      if (e.target.closest("[data-reset-filters]")) { resetAllFilters(); return; }
       const openBtn = e.target.closest("[data-open-cafe]");
-      if (openBtn) openCard(Number(openBtn.dataset.openCafe), true);
+      if (openBtn) { openCard(Number(openBtn.dataset.openCafe), true); return; }
+      const card = e.target.closest(".coffee-card[data-cafe-index]");
+      if (card && !e.target.closest("a, button")) openCard(Number(card.dataset.cafeIndex), true);
     });
 
     dialog.addEventListener("click", e => {
