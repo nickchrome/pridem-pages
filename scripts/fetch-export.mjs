@@ -184,9 +184,42 @@ const html = rawHtml.includes("</head>")
   ? rawHtml.replace("</head>", buildScript + "\n</head>")
   : buildScript + rawHtml;
 
-const pageHtml = (depth, title) => {
+const SITE_ORIGIN = "https:" + "//pridem.cc";
+const DEFAULT_DESC = "Придём — независимый городской гид по кофейням и интересным местам.";
+const OG_IMAGE = SITE_ORIGIN + "/assets/pridem-logo-clean.png";
+const CITY_GENITIVE = {
+  cheboksary: "Чебоксар",
+  "5gorsk": "Пятигорска",
+  novoross: "Новороссийска",
+  voronezh: "Воронежа",
+  krasnodar: "Краснодара"
+};
+const escAttr = (s) => String(s || "").replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+const pageHtml = (depth, title, opts = {}) => {
   const prefix = "../".repeat(depth);
-  let out = html.replace("<title>Придём — независимые городские гиды</title>", "<title>" + title + "</title>");
+  const desc = opts.description || DEFAULT_DESC;
+  const canonical = SITE_ORIGIN + (opts.path || "/");
+  const ogImg = opts.image || OG_IMAGE;
+  const seoTags = [
+    `<link rel="canonical" href="${escAttr(canonical)}">`,
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:locale" content="ru_RU">`,
+    `<meta property="og:site_name" content="Придём">`,
+    `<meta property="og:title" content="${escAttr(title)}">`,
+    `<meta property="og:description" content="${escAttr(desc)}">`,
+    `<meta property="og:url" content="${escAttr(canonical)}">`,
+    `<meta property="og:image" content="${escAttr(ogImg)}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    `<meta name="twitter:title" content="${escAttr(title)}">`,
+    `<meta name="twitter:description" content="${escAttr(desc)}">`,
+    `<meta name="twitter:image" content="${escAttr(ogImg)}">`
+  ].join("\n  ");
+
+  let out = html
+    .replace("<title>Придём — независимые городские гиды</title>", "<title>" + escAttr(title) + "</title>")
+    .replace(`<meta name="description" content="${DEFAULT_DESC}">`, `<meta name="description" content="${escAttr(desc)}">`)
+    .replace("</head>", "  " + seoTags + "\n</head>");
   if (prefix) {
     out = out
       .replaceAll('href="./', 'href="' + prefix)
@@ -195,42 +228,64 @@ const pageHtml = (depth, title) => {
   return out;
 };
 
-await writeFile(join(root, "index.html"), pageHtml(0, "Придём — независимые городские гиды"));
+const sitemapUrls = ["/"];
+await writeFile(join(root, "index.html"), pageHtml(0, "Придём — независимые городские гиды", { path: "/", description: DEFAULT_DESC }));
 
 for (const city of index.cities) {
   const cityName = city.name || city.slug;
+  const cityGen = CITY_GENITIVE[city.slug] || cityName;
   const dir = join(root, city.slug);
   await mkdir(dir, { recursive: true });
-  await writeFile(join(dir, "index.html"), pageHtml(1, cityName + " — Придём"));
 
   const snap = JSON.parse(await readFile(join(root, "data", city.slug + ".json"), "utf8"));
+  const cityDesc = "Независимый гид по кофейням " + cityGen + ": карта, проверенные адреса, фото, часы работы и особенности.";
+  const cityPath = "/" + city.slug + "/";
+  sitemapUrls.push(cityPath);
+  await writeFile(join(dir, "index.html"), pageHtml(1, "Кофейни " + cityGen + " — Придём", { path: cityPath, description: cityDesc }));
 
   // Routes & individual walks
   const walks = (snap.walks || []).map(w => w.walk || w).filter(w => w && w.slug && w.status !== "draft");
   const routesDir = join(dir, "routes");
   await mkdir(routesDir, { recursive: true });
-  await writeFile(join(routesDir, "index.html"), pageHtml(2, "Маршруты: " + cityName + " — Придём"));
+  const routesPath = "/" + city.slug + "/routes/";
+  sitemapUrls.push(routesPath);
+  await writeFile(join(routesDir, "index.html"), pageHtml(2, "Маршруты: " + cityName + " — Придём", { path: routesPath, description: cityDesc }));
   for (const walk of walks) {
     const walkDir = join(routesDir, walk.slug);
     await mkdir(walkDir, { recursive: true });
-    await writeFile(join(walkDir, "index.html"), pageHtml(3, walk.title + " — " + cityName + " — Придём"));
+    const walkPath = "/" + city.slug + "/routes/" + walk.slug + "/";
+    sitemapUrls.push(walkPath);
+    await writeFile(join(walkDir, "index.html"), pageHtml(3, walk.title + " — " + cityName + " — Придём", { path: walkPath, description: walk.summary || cityDesc }));
   }
 
   // Journal / News pages when enabled
   const articles = snap.journal?.enabled ? (snap.journal.articles || []).filter(a => a && a.slug) : [];
   if (articles.length) {
+    sitemapUrls.push("/" + city.slug + "/journal/");
     for (const seg of ["news", "journal"]) {
       const newsDir = join(dir, seg);
       await mkdir(newsDir, { recursive: true });
-      await writeFile(join(newsDir, "index.html"), pageHtml(2, "Журнал: " + cityName + " — Придём"));
+      await writeFile(join(newsDir, "index.html"), pageHtml(2, "Журнал: " + cityName + " — Придём", { path: "/" + city.slug + "/journal/", description: cityDesc }));
       for (const art of articles) {
         const artDir = join(newsDir, art.slug);
         await mkdir(artDir, { recursive: true });
-        await writeFile(join(artDir, "index.html"), pageHtml(3, (art.title || "Статья") + " — Журнал — Придём"));
+        const artPath = "/" + city.slug + "/journal/" + art.slug + "/";
+        if (seg === "journal") sitemapUrls.push(artPath);
+        await writeFile(join(artDir, "index.html"), pageHtml(3, (art.title || "Статья") + " — Журнал — Придём", { path: artPath, description: art.excerpt || cityDesc }));
       }
     }
   }
 }
+
+await writeFile(join(root, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: " + SITE_ORIGIN + "/sitemap.xml\n");
+const todayIso = new Date().toISOString().slice(0, 10);
+const sitemapNs = "http:" + "//www.sitemaps.org/schemas/sitemap/0.9";
+const sitemapXml =
+  '<?xml version="1.0" encoding="UTF-8"?>\n' +
+  '<urlset xmlns="' + sitemapNs + '">\n' +
+  sitemapUrls.map(p => `  <url><loc>${SITE_ORIGIN}${p}</loc><lastmod>${todayIso}</lastmod></url>`).join("\n") +
+  "\n</urlset>\n";
+await writeFile(join(root, "sitemap.xml"), sitemapXml);
 
 console.log(
   "Export complete:",
