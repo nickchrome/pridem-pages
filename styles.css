@@ -2040,3 +2040,96 @@ margin-bottom: 6px;
     height: 20px;
   }
 }
+
+/* === TOP-10 AUDIT FIXES === */
+.city-directory,
+[data-visual-scope] {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog[open] {
+  overscroll-behavior: contain;
+}
+#desktop-tags button.on,
+#mobile-tags button.on,
+.feature-row button.on,
+.tags button.on {
+  background: var(--accent, #562510) !important;
+  border-color: var(--accent, #562510) !important;
+  color: var(--paper, #fffaf4) !important;
+}
+#desktop-tags button.on svg,
+#mobile-tags button.on svg,
+.feature-row button.on svg,
+.tags button.on svg {
+  color: currentColor;
+  stroke: currentColor;
+}
+#desktop-tags button.on img,
+#mobile-tags button.on img,
+.feature-row button.on img,
+.tags button.on img {
+  filter: brightness(0) invert(1);
+}
+.filter-reset,
+.sheet-reset {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: var(--accent, #562510);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.discovery-features .filter-reset {
+  margin-top: 8px;
+}
+.empty .filter-reset {
+  margin-top: 12px;
+}
+.coffee-card {
+  cursor: pointer;
+  content-visibility: auto;
+  contain-intrinsic-size: 360px;
+}
+.coffee-card .photo-button {
+  aspect-ratio: 4 / 3;
+}
+.coffee-card .pridem-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+header nav a,
+header nav button,
+.feature-row button,
+#desktop-tags button,
+#mobile-tags button,
+.copy-coords,
+.copy-link,
+.detail-links a,
+.detail-contacts a {
+  min-height: 44px;
+}
+.detail-close,
+.car-nav,
+.car-fullscreen,
+.map-cluster-list-heading button,
+.venue-popup button {
+  min-width: 44px;
+  min-height: 44px;
+}
+@media (pointer: coarse) {
+  .detail::backdrop,
+  .cafe-dialog::backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(24, 16, 12, 0.58);
+  }
+}
