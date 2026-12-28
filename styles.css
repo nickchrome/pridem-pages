@@ -2133,3 +2133,24 @@ header nav button,
     background: rgba(24, 16, 12, 0.58);
   }
 }
+#desktop-tags button.on svg,
+#mobile-tags button.on svg,
+.feature-row button.on svg,
+.tags button.on svg,
+#desktop-tags button.on .feature-icon,
+#mobile-tags button.on .feature-icon,
+.feature-row button.on .feature-icon {
+  filter: brightness(0) invert(1) !important;
+}
+.feature-row button,
+#desktop-tags button,
+#mobile-tags button {
+  min-height: 44px !important;
+}
+.detail-close,
+.car-fullscreen {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+}
