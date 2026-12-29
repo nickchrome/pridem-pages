@@ -868,6 +868,34 @@ function clusterItems(items, zoom) {
   }));
 }
 
+const _RU_MONTHS_GEN = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+function todayIsoMoscow(now = new Date()) {
+  try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow", year: "numeric", month: "2-digit", day: "2-digit" }).format(now); }
+  catch { return now.toISOString().slice(0, 10); }
+}
+function effectivePublishedUntil(place, venue) {
+  const rx = /^\d{4}-\d{2}-\d{2}$/;
+  const dates = [place && place.publishedUntil, venue && venue.publishedUntil].filter(d => typeof d === "string" && rx.test(d));
+  return dates.length ? dates.sort()[0] : "";
+}
+function isPublishedUntilActive(dateStr, now = new Date()) {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return true;
+  return todayIsoMoscow(now) < dateStr;
+}
+function formatPublishedUntilBadge(dateStr, now = new Date()) {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return "";
+  const start = Date.parse(todayIsoMoscow(now) + "T00:00:00Z");
+  const end = Date.parse(dateStr + "T00:00:00Z");
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return "";
+  const days = Math.round((end - start) / 86400000);
+  if (days <= 0) return "";
+  const p = dateStr.split("-").map(Number);
+  const label = p[2] && p[1] >= 1 && p[1] <= 12 ? p[2] + " " + _RU_MONTHS_GEN[p[1] - 1] : dateStr;
+  const m10 = days % 10, m100 = days % 100;
+  const unit = m10 === 1 && m100 !== 11 ? "день" : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? "дня" : "дней";
+  return "До " + label + " · осталось " + days + " " + unit;
+}
+
 function createCityMapController(el, { list, onPick, places, accent, slug, customMarker, defaultCenter, defaultZoom }) {
   const shell = el.closest(".map-shell") || el.parentElement;
   let mode = null; // "v3" | "v21"
@@ -885,8 +913,9 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
 
   const venues = [];
   for (const place of places || []) {
+    if (!place || place.hidden === true || !isPublishedUntilActive(place.publishedUntil)) continue;
     for (const v of place.venues || []) {
-      if (v && v.visible !== false && Number.isFinite(v.lat) && Number.isFinite(v.lon)) {
+      if (v && v.visible !== false && isPublishedUntilActive(effectivePublishedUntil(place, v)) && Number.isFinite(v.lat) && Number.isFinite(v.lon)) {
         venues.push({ v, place });
       }
     }
@@ -950,6 +979,7 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
       '</div></div><button type="button" class="map-place-close venue-card-close" aria-label="Закрыть карточку">' + svgIcon(UI.x, 17, 1.6) + "</button></div>" +
       '<div class="map-place-scroll">' +
       (v.name ? "<h3>" + esc(v.name) + "</h3>" : "") +
+      (() => { const b = formatPublishedUntilBadge(effectivePublishedUntil(place, v)); return b ? '<p class="map-place-countdown" style="display:inline-flex;align-items:center;margin:4px 0 10px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(168,74,50,0.14);color:inherit">⏳ ' + esc(b) + "</p>" : ""; })() +
       (place.description ? '<p class="map-place-description">' + esc(place.description) + "</p>" : "") +
       (v.address ? '<p class="map-place-address">' + svgIcon(UI.pin, 14, 1.8) + "<span>" + esc(formatPlaceAddress(v.address, cityNames[slug] || "")) + "</span></p>" : "") +
       (coords ? '<button type="button" class="copy-coords" data-coords="' + esc(coords) + '">' + svgIcon(UI.copy, 14, 1.8) + "Скопировать координаты</button>" : "") +
@@ -1020,7 +1050,7 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
           showList(g.items);
         }
       });
-      const marker = new ymaps3.YMapMarker({ coordinates: [g.lon, g.lat] }, elPin);
+      const marker = new ymaps3.YMapMarker({ coordinates: [g.lon, g.lat], zIndex: 100 }, elPin);
       map.addChild(marker);
       v3CafeMarkers.push(marker);
     }
@@ -1062,7 +1092,7 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
           iconLayout: ymaps.templateLayoutFactory.createClass(
             buildPinElement({ customMarker, slug, isNew: isCafeNew(c), title: c.name || "", highlight: isSearchActive && items.length <= 5, label: isSearchActive && items.length <= 5 ? (c.name || "") : "" }).outerHTML
           ),
-          iconShape: { type: "Circle", coordinates: [0, 0], radius: 24 }
+          iconShape: { type: "Circle", coordinates: [0, 0], radius: 24 }, zIndex: 100, zIndexHover: 200
         }
       );
       mark.events.add("click", ev => { ev.stopPropagation(); hidePopups(); if (onPick) onPick(i); });
@@ -1088,6 +1118,7 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
             if (Math.abs(z - lastZoom) >= 0.5) {
               lastZoom = z;
               renderV3Markers(ymaps3);
+            renderV3Venues(ymaps3);
             }
           }
         })
@@ -1154,7 +1185,7 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
             );
             const mark = new ymaps.Placemark([v.lat, v.lon], { hintContent: place.name || v.name || "" }, {
               iconLayout: layout,
-              iconShape: { type: "Circle", coordinates: [0, 0], radius: 21 }
+              iconShape: { type: "Circle", coordinates: [0, 0], radius: 21 }, zIndex: 5000, zIndexHover: 6000, zIndexActive: 6000
             });
             mark.events.add("click", ev => { ev.stopPropagation(); showVenuePopup(v, place); });
             map.geoObjects.add(mark);
@@ -1182,7 +1213,7 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
       ready.then(() => {
         if (!map) return;
         hidePopups();
-        if (mode === "v3" && window.ymaps3) renderV3Markers(window.ymaps3);
+        if (mode === "v3" && window.ymaps3) { renderV3Markers(window.ymaps3); renderV3Venues(window.ymaps3); }
         else if (mode === "v21" && v21Clusterer) {
           v21Clusterer.removeAll();
           v21Clusterer.add(buildV21Marks(currentFiltered));
@@ -1945,7 +1976,7 @@ async function render() {
     document.title = cityName + " — Придём"; const cityAccent = data.city?.color || cityColors[slug] || "#562510";
     const allTags = sortTags([...new Set(list.flatMap(tagsOf))]);
     const places = data.catalog?.places || [];
-    const visibleVenuesCount = places.reduce((acc, p) => acc + (p.venues || []).filter(v => v && v.visible !== false).length, 0);
+    const visibleVenuesCount = places.reduce((acc, p) => (!p || p.hidden === true || !isPublishedUntilActive(p.publishedUntil)) ? acc : acc + (p.venues || []).filter(v => v && v.visible !== false && isPublishedUntilActive(effectivePublishedUntil(p, v))).length, 0);
     const params = new URLSearchParams(location.search);
     let currentView = params.get("view") === "list" ? "list" : "map";
     let placesVisible = true;
@@ -1976,7 +2007,7 @@ async function render() {
               '<img class="hero-monument" src="' + esc(monumentSrc(data)) + '" alt="" style="object-fit:contain" fetchpriority="high" onerror="this.style.display=\'none\'"/>' +
             "</a>" +
             '<div class="eyebrow guide-caption"><span></span>Независимый городской гид</div>' +
-            (() => { const gm = { cheboksary: "Чебоксар", "5gorsk": "Пятигорска", novoross: "Новороссийска", voronezh: "Воронежа", krasnodar: "Краснодара" }; const cg = gm[slug] || cityName; return '<div class="hero-row"><h1 aria-label="Кофейни ' + esc(cg) + '"><span>Кофейни</span><span>' + esc(cg) + "</span></h1></div>"; })() +
+            (() => { const gm = { saratov: "Саратова", cheboksary: "Чебоксар", "5gorsk": "Пятигорска", novoross: "Новороссийска", voronezh: "Воронежа", krasnodar: "Краснодара" }; const cg = gm[slug] || cityName; return '<div class="hero-row"><h1 aria-label="Кофейни ' + esc(cg) + '"><span>Кофейни</span><span>' + esc(cg) + "</span></h1></div>"; })() +
           "</section>" +
           '<section id="explore" class="explore" tabindex="-1" aria-labelledby="catalog-heading">' +
             '<h2 id="catalog-heading" tabindex="-1" class="catalog-heading">Каталог кофеен</h2>' +
