@@ -2154,3 +2154,10 @@ header nav button,
   min-width: 44px !important;
   min-height: 44px !important;
 }
+/* Always render interesting place markers above cafe pins & clusters */
+.ymaps3x0--marker:has(.venue-pin-circle),
+.ymaps3--marker:has(.venue-pin-circle),
+[class*="ymaps3"][class*="marker"]:has(.venue-pin-circle),
+[class*="placemark-overlay"]:has(.venue-pin-circle) {
+  z-index: 5000 !important;
+}
