@@ -545,7 +545,85 @@ function sortTags(tags) {
   });
 }
 
-function cafeCardHtml(c, origIdx, displayNum) {
+const _CITY_TZ = { saratov: "Europe/Saratov", samara: "Europe/Samara", cheboksary: "Europe/Moscow", novoross: "Europe/Moscow", krasnodar: "Europe/Moscow", voronezh: "Europe/Moscow", "5gorsk": "Europe/Moscow" };
+
+function haversineMeters(aLat, aLon, bLat, bLon) {
+  const rad = d => d * Math.PI / 180;
+  const dLat = rad(bLat - aLat), dLon = rad(bLon - aLon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(aLat)) * Math.cos(rad(bLat)) * Math.sin(dLon / 2) ** 2;
+  return 6371000 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
+
+function formatWalkDistance(m) {
+  if (!Number.isFinite(m)) return "";
+  if (m < 1000) return Math.max(10, Math.round(m / 10) * 10) + " м · " + Math.max(1, Math.round(m / 80)) + " мин";
+  return (m / 1000).toFixed(1).replace(".", ",") + " км";
+}
+
+function cafeOpenStatus(hoursStr, slug, now = new Date()) {
+  if (!hoursStr || !String(hoursStr).trim()) return null;
+  const fullDays = ["понедельник","вторник","среда","четверг","пятница","суббота","воскресенье"];
+  const shortDays = ["пн","вт","ср","чт","пт","сб","вс"];
+  const dayIdx = s => { const l = s.toLowerCase(); const i = fullDays.indexOf(l); return i >= 0 ? i : shortDays.indexOf(l); };
+  const clk = /^(?:[01]?\d|2[0-3]):[0-5]\d$|^24:00$/;
+  const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+  const rows = [];
+  for (const line of String(hoursStr).split(/\r?\n/).filter(l => l.trim())) {
+    const norm = line.replace(/^(\s*(?:ежедневно|каждый день))\s*,\s*/i, "$1 ");
+    const parts = norm.replace(/(\d{1,2}:\d{2}|круглосуточно|выходной|закрыто|24\/7)\s*,\s*(?=[а-яё])/gi, "$1; ").split(/;\s*/);
+    for (const part of parts) {
+      const listM = part.trim().match(/^((?:пн|вт|ср|чт|пт|сб|вс)(?:\s*,\s*(?:пн|вт|ср|чт|пт|сб|вс))+)(?:\s*[:–—-]\s*|\s+)(.+)$/i);
+      const subparts = listM ? listM[1].split(/\s*,\s*/).map(d => d + " " + listM[2]) : [part];
+      for (const sp of subparts) {
+        const m = sp.trim().match(/^([а-яё]+(?:\s+день)?)(?:\.?\s*[-–—]\s*([а-яё]+))?\.?(?:\s*[:–—-]\s*|\s+)(.+)$/i);
+        if (!m) continue;
+        const daily = /^(ежедневно|каждый день)$/i.test(m[1]) && !m[2];
+        const s = daily ? 0 : dayIdx(m[1]), e = daily ? 6 : m[2] ? dayIdx(m[2]) : s;
+        if (s < 0 || e < 0) continue;
+        const rng = m[3].trim().split(/\s*[-–—]\s*/);
+        if (rng.length === 2 && rng.every(p => clk.test(p))) rows.push({ s, e, t: rng.map(p => p.padStart(5, "0")).join("–") });
+        else if (/^(круглосуточно|выходной|закрыто|24\/7)$/i.test(m[3].trim())) rows.push({ s, e, t: m[3].trim() });
+      }
+    }
+  }
+  if (!rows.length) return null;
+  const tz = _CITY_TZ[slug] || "Europe/Moscow";
+  let day = 0, mins = 0;
+  try {
+    const ps = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now);
+    const wk = ps.find(p => p.type === "weekday")?.value || "Mon";
+    day = ({ Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 })[wk] ?? 0;
+    mins = Number(ps.find(p => p.type === "hour")?.value || 0) * 60 + Number(ps.find(p => p.type === "minute")?.value || 0);
+  } catch {
+    const d = now.getDay(); day = d === 0 ? 6 : d - 1; mins = now.getHours() * 60 + now.getMinutes();
+  }
+  const matchDay = (d, s, e) => s <= e ? (d >= s && d <= e) : (d >= s || d <= e);
+  const prev = (day + 6) % 7;
+  for (const r of rows) {
+    if (!matchDay(prev, r.s, r.e)) continue;
+    const ps = r.t.split("–");
+    if (ps.length === 2 && clk.test(ps[0]) && clk.test(ps[1])) {
+      const a = toMin(ps[0]), b = toMin(ps[1]);
+      if (b <= a && mins < b) return { open: true, label: "Открыто до " + ps[1] };
+    }
+  }
+  for (const r of rows) {
+    if (!matchDay(day, r.s, r.e)) continue;
+    if (/^(круглосуточно|24\/7)$/i.test(r.t)) return { open: true, label: "Открыто · 24/7" };
+    if (/^(выходной|закрыто)$/i.test(r.t)) return { open: false, label: "Закрыто" };
+    const ps = r.t.split("–");
+    if (ps.length === 2 && clk.test(ps[0]) && clk.test(ps[1])) {
+      const a = toMin(ps[0]), b = toMin(ps[1]);
+      if (b <= a) return mins >= a ? { open: true, label: "Открыто до " + ps[1] } : { open: false, label: "Откроется в " + ps[0] };
+      if (mins >= a && mins < b) return { open: true, label: "Открыто до " + ps[1] };
+      if (mins < a) return { open: false, label: "Откроется в " + ps[0] };
+      return { open: false, label: "Закрыто" };
+    }
+  }
+  return null;
+}
+
+function cafeCardHtml(c, origIdx, displayNum, opts = {}) {
   const photos = Array.isArray(c.photos) ? c.photos : [];
   const first = photos[0] || c.photo || c.image;
   const name = c.name || c.title || "Кофейня";
@@ -566,6 +644,15 @@ function cafeCardHtml(c, origIdx, displayNum) {
         '<div class="coffee-heading">' +
           '<h3><button type="button" data-open-cafe="' + origIdx + '">' + esc(name) + "</button>" + newBadge + "</h3>" +
           (address ? '<p class="address-line">' + svgIcon(UI.pin, 16, 1.6) + esc(address) + "</p>" : "") +
+          (() => {
+            const st = opts.openState;
+            const dist = opts.distanceLabel;
+            if (!st && !dist) return "";
+            return '<div class="cafe-live-meta" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 4px">' +
+              (st ? '<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;line-height:16px;background:' + (st.open ? "rgba(31,122,76,0.12);color:#1d6b42" : "rgba(120,105,92,0.12);color:#6b6259") + '"><span aria-hidden="true" style="width:6px;height:6px;border-radius:50%;background:' + (st.open ? "#1f7a4c" : "#8b7f74") + '"></span>' + esc(st.label) + "</span>" : "") +
+              (dist ? '<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;line-height:16px;background:rgba(32,25,20,0.07);color:var(--ink)">' + esc(dist) + "</span>" : "") +
+            "</div>";
+          })() +
         "</div>" +
         (c.description ? '<p class="card-description">' + esc(c.description) + "</p>" : "") +
         (tags.length
@@ -574,6 +661,7 @@ function cafeCardHtml(c, origIdx, displayNum) {
         '<div class="card-actions">' +
           '<button type="button" data-focus-map="' + origIdx + '">' + svgIcon(UI.pin, 15, 2) + "На карте</button>" +
           '<button type="button" data-open-cafe="' + origIdx + '">Подробнее' + svgIcon(UI.arrowUpRight, 15, 2) + "</button>" +
+          '<button type="button" data-fav-cafe="' + esc(c.id || "") + '" aria-pressed="' + (opts.isFav ? "true" : "false") + '" aria-label="' + (opts.isFav ? "Убрать из «Хочу сходить»" : "Добавить в «Хочу сходить»") + '"' + (opts.isFav ? ' style="color:#b93131;border-color:rgba(185,49,49,0.35)"' : "") + '>' + (opts.isFav ? "♥" : "♡") + "</button>" +
         "</div>" +
       "</div>" +
     "</article>"
@@ -1077,7 +1165,8 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
         ev.stopPropagation();
         showVenuePopup(v, place);
       });
-      const marker = new ymaps3.YMapMarker({ coordinates: [v.lon, v.lat] }, btn);
+      btn.style.zIndex = "5000";
+      const marker = new ymaps3.YMapMarker({ coordinates: [v.lon, v.lat], zIndex: 5000 }, btn);
       map.addChild(marker);
       v3VenueMarkers.push(marker);
     }
@@ -1159,7 +1248,7 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
             clusterIconShape: { type: "Circle", coordinates: [0, 0], radius: 24 },
             clusterDisableClickZoom: true,
             gridSize: 64,
-            groupByCoordinates: false
+            groupByCoordinates: false, clusterZIndex: 150
           });
           v21Clusterer.events.add("click", e => {
             const target = e.get("target");
@@ -1198,6 +1287,13 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
     );
 
   return {
+    focusCoords(lat, lon, zoom = 14) {
+      ready.then(() => {
+        if (!map) return;
+        if (mode === "v3") map.setLocation({ center: [lon, lat], zoom, duration: 350 });
+        else if (mode === "v21") map.setCenter([lat, lon], zoom, { duration: 350 });
+      });
+    },
     openPlace(key) {
       const found = venues.find(({ v, place }) => venueKey(v, place) === key);
       if (!found) return false;
@@ -2018,6 +2114,11 @@ async function render() {
                   '<input id="search" type="search" aria-label="Поиск по названию или адресу" placeholder="Название или адрес" value=""/>' +
                 "</label>" +
               "</div>" +
+              '<div class="quick-filters-strip" id="quick-filters-strip" role="group" aria-label="Быстрые фильтры" style="display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;margin-top:10px;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none">' +
+                '<button type="button" id="qf-open-now" aria-pressed="false" style="flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 12px;border-radius:999px;border:1px solid #d8cbbd;background:var(--paper);color:var(--ink);font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer">Открыто сейчас</button>' +
+                '<button type="button" id="qf-nearby" aria-pressed="false" style="flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 12px;border-radius:999px;border:1px solid #d8cbbd;background:var(--paper);color:var(--ink);font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer">Рядом со мной</button>' +
+                '<button type="button" id="qf-favorites" aria-pressed="false" style="flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 12px;border-radius:999px;border:1px solid #d8cbbd;background:var(--paper);color:var(--ink);font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer">♡ Хочу сходить</button>' +
+              "</div>" +
               '<div class="results-toolbar">' +
                 '<div class="results-summary"><span class="results" id="result-count" role="status">' + resultsLabel(list.length, currentView) + "</span></div>" +
                 '<div class="tabs" role="group" aria-label="Режим просмотра">' +
@@ -2115,6 +2216,22 @@ async function render() {
     const listSection = document.getElementById("cafes-section");
 
     const activeTags = new Set();
+    const favKey = "pridem:favorites:" + slug;
+    const favorites = new Set((() => { try { const r = JSON.parse(localStorage.getItem(favKey) || "[]"); return Array.isArray(r) ? r : []; } catch { return []; } })());
+    let openNowOnly = false;
+    let favoritesOnly = false;
+    let userCoords = null;
+    const qfOpenBtn = document.getElementById("qf-open-now");
+    const qfNearbyBtn = document.getElementById("qf-nearby");
+    const qfFavBtn = document.getElementById("qf-favorites");
+    const styleQuickBtn = (btn, active) => {
+      if (!btn) return;
+      btn.setAttribute("aria-pressed", String(active));
+      btn.style.background = active ? "var(--accent)" : "var(--paper)";
+      btn.style.color = active ? "#fff" : "var(--ink)";
+      btn.style.borderColor = active ? "var(--accent)" : "#d8cbbd";
+    };
+    const saveFavorites = () => { try { localStorage.setItem(favKey, JSON.stringify([...favorites])); } catch {} };
     let slides = [];
     let slide = 0;
     let activeCafe = null;
@@ -2277,6 +2394,8 @@ async function render() {
 
     function resetAllFilters() {
       activeTags.clear();
+      openNowOnly = false;
+      favoritesOnly = false;
       if (input) input.value = "";
       syncTagButtons();
       applyFilters();
@@ -2291,23 +2410,43 @@ async function render() {
 
     function applyFilters() {
       const q = (input.value || "").trim().toLocaleLowerCase("ru");
+      const nowDate = new Date();
+      const openMap = new Map();
+      let openCount = 0;
+      for (const c of list) {
+        const st = cafeOpenStatus(c.hours, slug, nowDate);
+        openMap.set(c.id, st);
+        if (st && st.open) openCount++;
+      }
+      if (qfOpenBtn) {
+        qfOpenBtn.textContent = "Открыто сейчас" + (openCount > 0 ? " · " + openCount : "");
+        styleQuickBtn(qfOpenBtn, openNowOnly);
+      }
+      if (qfFavBtn) {
+        qfFavBtn.textContent = (favoritesOnly ? "♥ " : "♡ ") + "Хочу сходить" + (favorites.size > 0 ? " · " + favorites.size : "");
+        styleQuickBtn(qfFavBtn, favoritesOnly);
+      }
+      styleQuickBtn(qfNearbyBtn, Boolean(userCoords));
       syncTagButtons();
       syncFilterUrl();
-      const filtered = list
-        .map((c, i) => ({ c, i }))
+      let filtered = list
+        .map((c, i) => ({ c, i, dist: userCoords && Number.isFinite(c.lat) && Number.isFinite(c.lon) ? haversineMeters(userCoords.lat, userCoords.lon, c.lat, c.lon) : Infinity }))
         .filter(({ c }) => {
           const matchQ =
             !q ||
             [c.name, c.title, c.address, c.description].some(v => String(v || "").toLocaleLowerCase("ru").includes(q));
           const cTags = tagsOf(c);
           const matchTags = !activeTags.size || [...activeTags].every(t => cTags.includes(t));
-          return matchQ && matchTags;
+          const matchOpen = !openNowOnly || Boolean(openMap.get(c.id)?.open);
+          const matchFav = !favoritesOnly || favorites.has(c.id);
+          return matchQ && matchTags && matchOpen && matchFav;
         });
+      if (userCoords) filtered = filtered.sort((a, b) => a.dist - b.dist);
 
       lastFilteredCount = filtered.length;
       grid.innerHTML = filtered.length
-        ? filtered.map(({ c, i }, idx) => cafeCardHtml(c, i, idx)).join("")
-        : '<div class="empty"><p>По выбранным фильтрам ничего не найдено.</p><button type="button" class="filter-reset" data-reset-filters>Сбросить фильтры</button></div>';
+        ? filtered.map(({ c, i, dist }, idx) => cafeCardHtml(c, i, idx, { openState: openMap.get(c.id), distanceLabel: Number.isFinite(dist) ? formatWalkDistance(dist) : "", isFav: favorites.has(c.id) })).join("")
+        : '<div class="empty"><p>' + (favoritesOnly && !favorites.size ? "Список «Хочу сходить» пока пуст — нажмите ♡ на понравившихся кофейнях." : "По выбранным фильтрам ничего не найдено.") + '</p><button type="button" class="filter-reset" data-reset-filters>Сбросить фильтры</button></div>';
 
       if (resultCount) resultCount.innerHTML = resultsLabel(filtered.length, currentView);
       if (sheetCount) {
@@ -2326,6 +2465,33 @@ async function render() {
       applyFilters();
     }
 
+    qfOpenBtn?.addEventListener("click", () => { openNowOnly = !openNowOnly; applyFilters(); });
+    qfFavBtn?.addEventListener("click", () => { favoritesOnly = !favoritesOnly; applyFilters(); });
+    qfNearbyBtn?.addEventListener("click", () => {
+      if (userCoords) {
+        userCoords = null;
+        if (qfNearbyBtn) qfNearbyBtn.textContent = "Рядом со мной";
+        applyFilters();
+        return;
+      }
+      if (!navigator.geolocation) {
+        if (qfNearbyBtn) qfNearbyBtn.textContent = "Геолокация недоступна";
+        return;
+      }
+      if (qfNearbyBtn) qfNearbyBtn.textContent = "Ищем…";
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          userCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+          if (qfNearbyBtn) qfNearbyBtn.textContent = "Рядом со мной · вкл";
+          mapCtrl.focusCoords(userCoords.lat, userCoords.lon, 14);
+          applyFilters();
+        },
+        () => {
+          if (qfNearbyBtn) qfNearbyBtn.textContent = "Геолокация недоступна";
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+      );
+    });
     document.getElementById("desktop-tags")?.addEventListener("click", handleTagClick);
     document.getElementById("mobile-tags")?.addEventListener("click", handleTagClick);
 
@@ -2363,6 +2529,17 @@ async function render() {
         return;
       }
       if (e.target.closest("[data-reset-filters]")) { resetAllFilters(); return; }
+      const favBtn = e.target.closest("[data-fav-cafe]");
+      if (favBtn) {
+        const fid = favBtn.dataset.favCafe;
+        if (fid) {
+          if (favorites.has(fid)) favorites.delete(fid);
+          else favorites.add(fid);
+          saveFavorites();
+          applyFilters();
+        }
+        return;
+      }
       const openBtn = e.target.closest("[data-open-cafe]");
       if (openBtn) { openCard(Number(openBtn.dataset.openCafe), true); return; }
       const card = e.target.closest(".coffee-card[data-cafe-index]");
@@ -2461,6 +2638,7 @@ async function render() {
       const idx = list.findIndex(c => c.id === initialCafeId);
       if (idx >= 0) openCard(idx, false);
     }
+    applyFilters();
     const initialPlaceKey = params.get("place");
     if (initialPlaceKey && mapCtrl.openPlace) mapCtrl.openPlace(initialPlaceKey);
   } catch (e) {
