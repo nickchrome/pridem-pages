@@ -179,7 +179,7 @@ await copyFile("styles.css", join(root, "styles.css"));
 await writeFile(join(root, ".nojekyll"), "");
 
 const buildScript = `<script>window.__PRIDEM_BUILD_ID__=${JSON.stringify(buildId)};</script>`;
-const rawHtml = await readFile("index.html", "utf8");
+const rawHtml =( await readFile("index.html", "utf8")).replace(/\?v=20261226123527/g, `?v=${encodeURIComponent(buildId)}`);
 const html = rawHtml.includes("</head>")
   ? rawHtml.replace("</head>", buildScript + "\n</head>")
   : buildScript + rawHtml;
