@@ -1067,7 +1067,7 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
       '</div></div><button type="button" class="map-place-close venue-card-close" aria-label="Закрыть карточку">' + svgIcon(UI.x, 17, 1.6) + "</button></div>" +
       '<div class="map-place-scroll">' +
       (v.name ? "<h3>" + esc(v.name) + "</h3>" : "") +
-      (() => { const b = formatPublishedUntilBadge(effectivePublishedUntil(place, v)); return b ? '<p class="map-place-countdown" style="display:inline-flex;align-items:center;margin:4px 0 10px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(168,74,50,0.14);color:inherit">⏳ ' + esc(b) + "</p>" : ""; })() +
+      (() => { const b = formatPublishedUntilBadge(effectivePublishedUntil(place, v)); return b ? '<p class="map-place-countdown" style="display:inline-flex;align-items:center;gap:6px;margin:4px 0 10px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(168,74,50,0.14);color:inherit">' + svgIcon(UI.clock, 14, 1.8) + "<span>" + esc(b) + "</span></p>" : ""; })() +
       (place.description ? '<p class="map-place-description">' + esc(place.description) + "</p>" : "") +
       (v.address ? '<p class="map-place-address">' + svgIcon(UI.pin, 14, 1.8) + "<span>" + esc(formatPlaceAddress(v.address, cityNames[slug] || "")) + "</span></p>" : "") +
       (coords ? '<button type="button" class="copy-coords" data-coords="' + esc(coords) + '">' + svgIcon(UI.copy, 14, 1.8) + "Скопировать координаты</button>" : "") +
