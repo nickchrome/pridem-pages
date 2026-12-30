@@ -693,7 +693,7 @@ function normalizeMenu(c) {
   return null;
 }
 
-function cafeDetailsHtml(c, list, slug) {
+function cafeDetailsHtml(c, list, slug, isFav = false) {
   const photos = (Array.isArray(c.photos) ? c.photos : [])
     .map(p => (typeof p === "string" ? p : p?.url || p?.src))
     .filter(Boolean);
@@ -811,7 +811,7 @@ function cafeDetailsHtml(c, list, slug) {
           ? '<button type="button" class="copy-coords" data-coords="' + esc(c.lat + ", " + c.lon) + '">' + svgIcon(UI.copy, 14) + "Скопировать координаты</button>"
           : "") +
         (routeUrl ? '<a class="detail-route" href="' + esc(routeUrl) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.feet, 16) + "Построить маршрут</a>" : "") +
-      "</div>" +
+      '<button type="button" class="detail-fav-btn" data-fav-cafe="' + esc(c.id || "") + '" aria-pressed="' + (isFav ? "true" : "false") + '" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;border:1px solid ' + (isFav ? "var(--accent)" : "#d8cbbd") + ';background:' + (isFav ? "var(--accent)" : "var(--paper)") + ';color:' + (isFav ? "#fff" : "var(--ink)") + ';font-size:13px;font-weight:500;cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="' + (isFav ? "currentColor" : "var(--accent)") + '"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>' + (isFav ? "В избранном" : "В избранное") + "</span></button>" + "</div>" +
     "</div>";
 
   return (
@@ -2305,7 +2305,7 @@ async function render() {
         .map(p => (typeof p === "string" ? p : p?.url || p?.src))
         .filter(Boolean);
       slide = 0;
-      dialog.innerHTML = cafeDetailsHtml(cafe, list, slug);
+      dialog.innerHTML = cafeDetailsHtml(cafe, list, slug, favorites.has(cafe.id));
       if (!dialog.open) { dialog.showModal(); dialog.focus({ preventScroll: true }); }
       if (pushUrl && cafe.id) {
         const url = new URL(location.href);
@@ -2573,7 +2573,7 @@ async function render() {
     });
 
     dialog.addEventListener("click", e => {
-      if (e.target === dialog || e.target.closest(".detail-close")) { dialog.close(); return; }
+      if (e.target === dialog || e.target.closest(".detail-close")) { dialog.close(); return; } const favBtn = e.target.closest("[data-fav-cafe]"); if (favBtn) { const fid = favBtn.dataset.favCafe; if (fid) { if (favorites.has(fid)) favorites.delete(fid); else favorites.add(fid); saveFavorites(); const nowFav = favorites.has(fid); favBtn.setAttribute("aria-pressed", String(nowFav)); favBtn.style.borderColor = nowFav ? "var(--accent)" : "#d8cbbd"; favBtn.style.background = nowFav ? "var(--accent)" : "var(--paper)"; favBtn.style.color = nowFav ? "#fff" : "var(--ink)"; const svg = favBtn.querySelector("svg"); if (svg) svg.setAttribute("fill", nowFav ? "currentColor" : "var(--accent)"); const sp = favBtn.querySelector("span"); if (sp) sp.textContent = nowFav ? "В избранном" : "В избранное"; applyFilters(); } return; }
       if (e.target.closest(".car-prev")) { showSlide(slide - 1); return; }
       if (e.target.closest(".car-next")) { showSlide(slide + 1); return; }
       if (e.target.closest("[data-open-menu]")) {
