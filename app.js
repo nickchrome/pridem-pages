@@ -661,7 +661,7 @@ function cafeCardHtml(c, origIdx, displayNum, opts = {}) {
         '<div class="card-actions">' +
           '<button type="button" data-focus-map="' + origIdx + '">' + svgIcon(UI.pin, 15, 2) + "На карте</button>" +
           '<button type="button" data-open-cafe="' + origIdx + '">Подробнее' + svgIcon(UI.arrowUpRight, 15, 2) + "</button>" +
-          '<button type="button" data-fav-cafe="' + esc(c.id || "") + '" aria-pressed="' + (opts.isFav ? "true" : "false") + '" aria-label="' + (opts.isFav ? "Убрать из «Хочу сходить»" : "Добавить в «Хочу сходить»") + '"' + (opts.isFav ? ' style="color:#b93131;border-color:rgba(185,49,49,0.35)"' : "") + '>' + (opts.isFav ? "♥" : "♡") + "</button>" +
+          '<button type="button" data-fav-cafe="' + esc(c.id || "") + '" aria-pressed="' + (opts.isFav ? "true" : "false") + '" aria-label="' + (opts.isFav ? "Убрать из избранного" : "Добавить в избранное") + '" style="display:inline-flex;align-items:center;justify-content:center;color:var(--accent)">' + '<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" ' + (opts.isFav ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="2"') + '><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>' + "</button>" +
         "</div>" +
       "</div>" +
     "</article>"
@@ -2134,8 +2134,8 @@ async function render() {
                   svgIcon(UI.sliders, 15, 2) + 'Особенности<span id="mobile-filter-badge"></span>' +
                 "</button>" +
                 '<button type="button" class="qf-pill" id="qf-open-now" aria-pressed="false">Открыто сейчас</button>' +
-                '<button type="button" class="qf-pill" id="qf-nearby" aria-pressed="false">Рядом со мной</button>' +
-                '<button type="button" class="qf-pill" id="qf-favorites" aria-pressed="false">♡ Хочу сходить</button>' +
+                '<button type="button" class="qf-pill" id="qf-nearby" aria-pressed="false">Рядом</button>' +
+                '<button type="button" class="qf-pill" id="qf-favorites" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--accent)" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>Избранное</span></button>' +
               "</div>" +
               '<dialog id="mobile-features" class="features-sheet" aria-labelledby="mobile-features-title">' +
                 '<div class="sheet-heading">' +
@@ -2428,7 +2428,7 @@ async function render() {
         styleQuickBtn(qfOpenBtn, openNowOnly);
       }
       if (qfFavBtn) {
-        qfFavBtn.textContent = (favoritesOnly ? "♥ " : "♡ ") + "Хочу сходить" + (favorites.size > 0 ? " · " + favorites.size : "");
+        qfFavBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="' + (favoritesOnly ? "currentColor" : "var(--accent)") + '" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>Избранное' + (favorites.size > 0 ? " · " + favorites.size : "") + "</span>";
         styleQuickBtn(qfFavBtn, favoritesOnly);
       }
       styleQuickBtn(qfNearbyBtn, Boolean(userCoords));
@@ -2451,7 +2451,7 @@ async function render() {
       lastFilteredCount = filtered.length;
       grid.innerHTML = filtered.length
         ? filtered.map(({ c, i, dist }, idx) => cafeCardHtml(c, i, idx, { openState: openMap.get(c.id), distanceLabel: Number.isFinite(dist) ? formatWalkDistance(dist) : "", isFav: favorites.has(c.id) })).join("")
-        : '<div class="empty"><p>' + (favoritesOnly && !favorites.size ? "Список «Хочу сходить» пока пуст — нажмите ♡ на понравившихся кофейнях." : "По выбранным фильтрам ничего не найдено.") + '</p><button type="button" class="filter-reset" data-reset-filters>Сбросить фильтры</button></div>';
+        : '<div class="empty"><p>' + (favoritesOnly && !favorites.size ? "В «Избранном» пока пусто — нажмите на сердечко в карточке понравившейся кофейни." : "По выбранным фильтрам ничего не найдено.") + '</p><button type="button" class="filter-reset" data-reset-filters>Сбросить фильтры</button></div>';
 
       if (resultCount) resultCount.innerHTML = resultsLabel(filtered.length, currentView);
       if (sheetCount) {
@@ -2475,7 +2475,7 @@ async function render() {
     document.getElementById("map-reset-view")?.addEventListener("click", () => {
       if (userCoords) {
         userCoords = null;
-        if (qfNearbyBtn) qfNearbyBtn.textContent = "Рядом со мной";
+        if (qfNearbyBtn) qfNearbyBtn.textContent = "Рядом";
         applyFilters();
       }
       mapCtrl.resetCamera();
@@ -2483,7 +2483,7 @@ async function render() {
     qfNearbyBtn?.addEventListener("click", () => {
       if (userCoords) {
         userCoords = null;
-        if (qfNearbyBtn) qfNearbyBtn.textContent = "Рядом со мной";
+        if (qfNearbyBtn) qfNearbyBtn.textContent = "Рядом";
         mapCtrl.resetCamera();
         applyFilters();
         return;
@@ -2504,7 +2504,7 @@ async function render() {
             }
           }
           if (minDist <= 50000) {
-            if (qfNearbyBtn) qfNearbyBtn.textContent = "Рядом со мной · вкл";
+            if (qfNearbyBtn) qfNearbyBtn.textContent = "Рядом · вкл";
             mapCtrl.focusCoords(userCoords.lat, userCoords.lon, 14);
           } else {
             if (qfNearbyBtn) qfNearbyBtn.textContent = "Вы далеко · вернуть";
