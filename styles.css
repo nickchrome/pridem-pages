@@ -2217,3 +2217,89 @@ header nav button,
   .explore .map-layout { margin-top: 10px !important; }
   .map-shell > .map-reset-view { min-width: 44px; min-height: 44px; font-size: 11px; top: 4px; }
 }
+
+/* Compact mobile cafe detail modal */
+.detail-action-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+.detail-action-row .detail-route {
+  flex: 1 1 auto;
+  width: auto !important;
+  min-height: 40px;
+  padding: 8px 12px;
+}
+.detail-action-row .detail-fav-btn {
+  flex: 0 0 auto;
+  min-height: 40px;
+}
+@media (max-width: 819px) {
+  .cafe-dialog {
+    width: calc(100vw - 12px) !important;
+    max-width: calc(100vw - 12px) !important;
+    max-height: 94dvh !important;
+  }
+  .cafe-detail-content {
+    max-height: 94dvh !important;
+  }
+  .detail-title-row {
+    padding: 10px 14px 8px 16px !important;
+  }
+  .detail-title-row h2 {
+    font-size: 19px !important;
+  }
+  .cafe-detail-grid {
+    padding: 8px 14px 18px !important;
+    gap: 10px !important;
+  }
+  .detail-media-meta {
+    margin-bottom: 8px !important;
+  }
+  .detail-media-meta .detail-address {
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+    margin: 0 !important;
+  }
+  .detail-media-meta .detail-entrance {
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+    margin-top: 4px !important;
+  }
+  .detail-top-actions {
+    gap: 6px !important;
+    margin: 4px 0 8px !important;
+  }
+  .detail-top-actions .copy-coords {
+    min-height: 28px !important;
+    padding: 2px 0 !important;
+    font-size: 12px !important;
+  }
+  .detail-action-row .detail-route,
+  .detail-action-row .detail-fav-btn {
+    min-height: 38px !important;
+    padding: 7px 11px !important;
+    font-size: 13px !important;
+  }
+  .car-main {
+    aspect-ratio: 16 / 9 !important;
+    max-height: 190px !important;
+  }
+  .thumbs {
+    gap: 5px !important;
+    margin: 6px 0 0 !important;
+  }
+  .thumbs .thumb {
+    height: 44px !important;
+    min-height: 44px !important;
+  }
+  .detail-description {
+    font-size: 14px !important;
+    line-height: 1.48 !important;
+    margin: 0 !important;
+  }
+  .detail-features {
+    gap: 7px 10px !important;
+  }
+}
