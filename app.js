@@ -836,7 +836,7 @@ function cafeDetailsHtml(c, list, slug, isFav = false) {
           '<div class="detail-contacts-wrap">' + contactLinksHtml(c, mapLink) + "</div>" +
           '<div class="detail-footer-meta">' +
             '<button type="button" class="copy-link" data-share-url="' + esc(shareUrl) + '">' + svgIcon(UI.link, 14) + "Скопировать ссылку</button>" +
-            (c.updated ? '<span class="detail-updated">' + svgIcon(UI.calendar, 14) + "Обновлено " + esc(formatRuDate(c.updated)) + "</span>" : "") +
+            (c.updated ? '<span class="detail-updated">' + svgIcon(UI.calendar, 13) + "Обновлено " + esc(formatRuDate(c.updated).replace(/января/,"янв").replace(/февраля/,"фев").replace(/марта/,"мар").replace(/апреля/,"апр").replace(/июня/,"июн").replace(/июля/,"июл").replace(/августа/,"авг").replace(/сентября/,"сен").replace(/октября/,"окт").replace(/ноября/,"ноя").replace(/декабря/,"дек")) + "</span>" : "") +
           "</div>" +
         "</div>" +
       "</div>" +
