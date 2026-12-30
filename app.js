@@ -802,16 +802,21 @@ function cafeDetailsHtml(c, list, slug, isFav = false) {
     }
   }
 
+  const openState = cafeOpenStatus(c.hours, slug, new Date());
   const leftMeta =
     '<div class="detail-media-meta">' +
+      (openState
+        ? '<div class="detail-live-status" style="margin:0 0 6px"><span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;line-height:16px;background:' + (openState.open ? "rgba(31,122,76,0.12);color:#1d6b42" : "rgba(120,105,92,0.12);color:#6b6259") + '"><span aria-hidden="true" style="width:6px;height:6px;border-radius:50%;background:' + (openState.open ? "#1f7a4c" : "#8b7f74") + '"></span>' + esc(openState.label) + "</span></div>"
+        : "") +
       (c.address ? '<p class="detail-address">' + esc(c.address) + "</p>" : "") +
       (c.entranceInfo ? '<p class="detail-entrance">' + esc(c.entranceInfo) + "</p>" : "") +
       '<div class="detail-top-actions">' +
         (Number.isFinite(c.lat) && Number.isFinite(c.lon)
           ? '<button type="button" class="copy-coords" data-coords="' + esc(c.lat + ", " + c.lon) + '">' + svgIcon(UI.copy, 14) + "Скопировать координаты</button>"
           : "") +
-        (routeUrl ? '<a class="detail-route" href="' + esc(routeUrl) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.feet, 16) + "Построить маршрут</a>" : "") +
-      '<button type="button" class="detail-fav-btn" data-fav-cafe="' + esc(c.id || "") + '" aria-pressed="' + (isFav ? "true" : "false") + '" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;border:1px solid ' + (isFav ? "var(--accent)" : "#d8cbbd") + ';background:' + (isFav ? "var(--accent)" : "var(--paper)") + ';color:' + (isFav ? "#fff" : "var(--ink)") + ';font-size:13px;font-weight:500;cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="' + (isFav ? "currentColor" : "var(--accent)") + '"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>' + (isFav ? "В избранном" : "В избранное") + "</span></button>" + "</div>" +
+        '<div class="detail-action-row">' +
+          (routeUrl ? '<a class="detail-route" href="' + esc(routeUrl) + '" target="_blank" rel="noopener noreferrer">' + svgIcon(UI.feet, 16) + "Построить маршрут</a>" : "") +
+      '<button type="button" class="detail-fav-btn" data-fav-cafe="' + esc(c.id || "") + '" aria-pressed="' + (isFav ? "true" : "false") + '" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;border-radius:10px;border:1px solid ' + (isFav ? "var(--accent)" : "#d8cbbd") + ';background:' + (isFav ? "var(--accent)" : "var(--paper)") + ';color:' + (isFav ? "#fff" : "var(--ink)") + ';font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="' + (isFav ? "currentColor" : "var(--accent)") + '"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>' + (isFav ? "В избранном" : "В избранное") + "</span></button>" + "</div>" + "</div>" +
     "</div>";
 
   return (
