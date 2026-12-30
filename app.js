@@ -1294,6 +1294,14 @@ function createCityMapController(el, { list, onPick, places, accent, slug, custo
         else if (mode === "v21") map.setCenter([lat, lon], zoom, { duration: 350 });
       });
     },
+    resetCamera() {
+      ready.then(() => {
+        if (!map || !initialCam) return;
+        hidePopups();
+        if (mode === "v3") map.setLocation({ center: initialCam.center, zoom: initialCam.zoom, duration: 350 });
+        else if (mode === "v21") map.setCenter([initialCam.center[1], initialCam.center[0]], initialCam.zoom, { duration: 350 });
+      });
+    },
     openPlace(key) {
       const found = venues.find(({ v, place }) => venueKey(v, place) === key);
       if (!found) return false;
@@ -2114,34 +2122,30 @@ async function render() {
                   '<input id="search" type="search" aria-label="Поиск по названию или адресу" placeholder="Название или адрес" value=""/>' +
                 "</label>" +
               "</div>" +
-              '<div class="quick-filters-strip" id="quick-filters-strip" role="group" aria-label="Быстрые фильтры" style="display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;margin-top:10px;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none">' +
-                '<button type="button" id="qf-open-now" aria-pressed="false" style="flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 12px;border-radius:999px;border:1px solid #d8cbbd;background:var(--paper);color:var(--ink);font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer">Открыто сейчас</button>' +
-                '<button type="button" id="qf-nearby" aria-pressed="false" style="flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 12px;border-radius:999px;border:1px solid #d8cbbd;background:var(--paper);color:var(--ink);font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer">Рядом со мной</button>' +
-                '<button type="button" id="qf-favorites" aria-pressed="false" style="flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 12px;border-radius:999px;border:1px solid #d8cbbd;background:var(--paper);color:var(--ink);font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer">♡ Хочу сходить</button>' +
-              "</div>" +
               '<div class="results-toolbar">' +
                 '<div class="results-summary"><span class="results" id="result-count" role="status">' + resultsLabel(list.length, currentView) + "</span></div>" +
                 '<div class="tabs" role="group" aria-label="Режим просмотра">' +
                   '<button type="button" id="view-map" class="' + (currentView === "map" ? "on" : "") + '" aria-pressed="' + (currentView === "map") + '">' + svgIcon(UI.pin, 17, 2) + " На карте</button>" +
                   '<button type="button" id="view-list" class="' + (currentView === "list" ? "on" : "") + '" aria-pressed="' + (currentView === "list") + '">' + svgIcon(UI.list, 17, 2) + " Списком</button>" +
                 "</div>" +
-                '<div class="mobile-filter-controls">' +
-                  '<div class="mobile-filter-row">' +
-                    '<button type="button" class="features-trigger" id="features-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobile-features">' +
-                      svgIcon(UI.sliders, 18, 2) + 'Особенности<span id="mobile-filter-badge"></span>' +
-                    "</button>" +
-                  "</div>" +
-                  '<dialog id="mobile-features" class="features-sheet" aria-labelledby="mobile-features-title">' +
-                    '<div class="sheet-heading">' +
-                      '<h2 id="mobile-features-title">Особенности</h2>' +
-                      '<button type="button" class="sheet-reset" id="mobile-filter-reset" hidden>Сбросить</button>' +
-                      '<button type="button" class="sheet-close" aria-label="Закрыть особенности">' + svgIcon(UI.x, 22, 2) + "</button>" +
-                    "</div>" +
-                    '<div class="sheet-scroll"><div class="tags" id="mobile-tags" role="group" aria-label="Особенности кофеен">' + tagButtonsHtml + "</div></div>" +
-                    '<div class="sheet-footer"><button type="button" class="primary" id="sheet-apply">Показать <span id="sheet-count" aria-live="polite" aria-atomic="true">' + list.length + " " + pluralRu(list.length, "кофейню", "кофейни", "кофеен") + "</span></button></div>" +
-                  "</dialog>" +
-                "</div>" +
               "</div>" +
+              '<div class="quick-filters-strip" id="quick-filters-strip" role="group" aria-label="Быстрые фильтры">' +
+                '<button type="button" class="qf-pill qf-features-pill" id="features-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobile-features">' +
+                  svgIcon(UI.sliders, 15, 2) + 'Особенности<span id="mobile-filter-badge"></span>' +
+                "</button>" +
+                '<button type="button" class="qf-pill" id="qf-open-now" aria-pressed="false">Открыто сейчас</button>' +
+                '<button type="button" class="qf-pill" id="qf-nearby" aria-pressed="false">Рядом со мной</button>' +
+                '<button type="button" class="qf-pill" id="qf-favorites" aria-pressed="false">♡ Хочу сходить</button>' +
+              "</div>" +
+              '<dialog id="mobile-features" class="features-sheet" aria-labelledby="mobile-features-title">' +
+                '<div class="sheet-heading">' +
+                  '<h2 id="mobile-features-title">Особенности</h2>' +
+                  '<button type="button" class="sheet-reset" id="mobile-filter-reset" hidden>Сбросить</button>' +
+                  '<button type="button" class="sheet-close" aria-label="Закрыть особенности">' + svgIcon(UI.x, 22, 2) + "</button>" +
+                "</div>" +
+                '<div class="sheet-scroll"><div class="tags" id="mobile-tags" role="group" aria-label="Особенности кофеен">' + tagButtonsHtml + "</div></div>" +
+                '<div class="sheet-footer"><button type="button" class="primary" id="sheet-apply">Показать <span id="sheet-count" aria-live="polite" aria-atomic="true">' + list.length + " " + pluralRu(list.length, "кофейню", "кофейни", "кофеен") + "</span></button></div>" +
+              "</dialog>" +
               '<div class="discovery-features">' +
                 '<div class="feature-row" id="desktop-tags" role="group" aria-label="Особенности кофеен">' +
                   desktopTagGroupsHtml +
@@ -2152,6 +2156,7 @@ async function render() {
             '<div class="map-layout" id="map-section"' + (currentView === "list" ? " hidden" : "") + ">" +
               '<div style="--map-city-accent:' + esc(cityAccent) + ';--map-count-ink:#ffffff" class="map-shell">' +
                 '<div id="city-map" class="map-canvas" role="region" aria-label="Карта кофеен"></div>' +
+                '<button type="button" class="map-reset-view" id="map-reset-view" aria-label="Вернуть стандартный вид карты"><span class="map-place-toggle-label">' + svgIcon(UI.pin, 14, 2) + "Все кофейни</span></button>" +
                 (visibleVenuesCount
                   ? '<button type="button" class="map-place-toggle" id="map-place-toggle" aria-pressed="true"><span class="map-place-toggle-label">' + svgIcon(UI.layers, 15, 2) + "Интересные места</span></button>"
                   : "") +
@@ -2467,10 +2472,19 @@ async function render() {
 
     qfOpenBtn?.addEventListener("click", () => { openNowOnly = !openNowOnly; applyFilters(); });
     qfFavBtn?.addEventListener("click", () => { favoritesOnly = !favoritesOnly; applyFilters(); });
+    document.getElementById("map-reset-view")?.addEventListener("click", () => {
+      if (userCoords) {
+        userCoords = null;
+        if (qfNearbyBtn) qfNearbyBtn.textContent = "Рядом со мной";
+        applyFilters();
+      }
+      mapCtrl.resetCamera();
+    });
     qfNearbyBtn?.addEventListener("click", () => {
       if (userCoords) {
         userCoords = null;
         if (qfNearbyBtn) qfNearbyBtn.textContent = "Рядом со мной";
+        mapCtrl.resetCamera();
         applyFilters();
         return;
       }
@@ -2482,8 +2496,20 @@ async function render() {
       navigator.geolocation.getCurrentPosition(
         pos => {
           userCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
-          if (qfNearbyBtn) qfNearbyBtn.textContent = "Рядом со мной · вкл";
-          mapCtrl.focusCoords(userCoords.lat, userCoords.lon, 14);
+          let minDist = Infinity;
+          for (const c of list) {
+            if (Number.isFinite(c.lat) && Number.isFinite(c.lon)) {
+              const d = haversineMeters(userCoords.lat, userCoords.lon, c.lat, c.lon);
+              if (d < minDist) minDist = d;
+            }
+          }
+          if (minDist <= 50000) {
+            if (qfNearbyBtn) qfNearbyBtn.textContent = "Рядом со мной · вкл";
+            mapCtrl.focusCoords(userCoords.lat, userCoords.lon, 14);
+          } else {
+            if (qfNearbyBtn) qfNearbyBtn.textContent = "Вы далеко · вернуть";
+            mapCtrl.resetCamera();
+          }
           applyFilters();
         },
         () => {
