@@ -2303,3 +2303,55 @@ header nav button,
     gap: 7px 10px !important;
   }
 }
+/* Tighten whitespace inside cafe detail card */
+.cafe-detail-info .detail-field {
+  padding: 9px 0 !important;
+}
+.cafe-detail-info .hours-list {
+  margin-top: 3px !important;
+}
+.cafe-detail-info .hours-list > div {
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  min-height: 26px !important;
+  padding: 3px 0 !important;
+}
+.cafe-detail-info .hours-list > div > span + span {
+  text-align: left !important;
+  color: var(--ink);
+  font-weight: 600 !important;
+}
+.cafe-detail-info .detail-contacts-wrap {
+  margin-top: 6px !important;
+  padding-top: 6px !important;
+  gap: 6px 10px !important;
+  border-top: 1px solid var(--line);
+}
+.cafe-detail-info .detail-social-btn,
+.cafe-detail-info .detail-link,
+.cafe-detail-info .menu-button {
+  min-height: 36px !important;
+  padding: 5px 8px !important;
+}
+.cafe-detail-info .detail-footer-meta {
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px 12px !important;
+  margin-top: 4px !important;
+  padding-top: 2px !important;
+}
+.cafe-detail-info .detail-footer-meta .copy-link {
+  min-height: 32px !important;
+}
+@media (max-width: 819px) {
+  .cafe-detail-info .detail-features {
+    align-items: start !important;
+    gap: 6px 10px !important;
+  }
+  .cafe-detail-info .detail-features .tag {
+    font-size: 13px !important;
+    line-height: 1.3 !important;
+  }
+}
