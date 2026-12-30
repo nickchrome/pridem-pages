@@ -2161,3 +2161,59 @@ header nav button,
 [class*="placemark-overlay"]:has(.venue-pin-circle) {
   z-index: 5000 !important;
 }
+
+/* Compact quick-filters strip & map reset button */
+.quick-filters-strip {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 8px;
+  margin: 0;
+  padding: 2px 0;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.quick-filters-strip::-webkit-scrollbar { display: none; }
+.quick-filters-strip .qf-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #d8cbbd;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.quick-filters-strip .qf-features-pill { display: none; }
+.map-shell > .map-reset-view {
+  z-index: 4;
+  min-height: 36px;
+  color: var(--ink);
+  background: 0 0;
+  border: 0;
+  border-radius: 9px;
+  place-items: center;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-grid;
+  position: absolute;
+  inset: 12px auto auto 12px;
+  cursor: pointer;
+}
+@media (max-width: 767px) {
+  .explore .explore-top { gap: 8px !important; }
+  .explore .explore-top .results-toolbar { margin-bottom: 0 !important; }
+  .quick-filters-strip { gap: 6px; }
+  .quick-filters-strip .qf-pill { min-height: 36px; padding: 6px 11px; font-size: 12.5px; }
+  .quick-filters-strip .qf-features-pill { display: inline-flex; color: var(--accent); }
+  .explore .map-layout { margin-top: 10px !important; }
+  .map-shell > .map-reset-view { min-width: 44px; min-height: 44px; font-size: 11px; top: 4px; }
+}
