@@ -1452,11 +1452,11 @@ function computeWalkBounds(coords) {
 function walkDistanceLabel(entry) {
   const walk = entry.walk || entry;
   if (typeof walk.distance === "string" && walk.distance.trim()) return walk.distance.trim();
-  if (typeof walk.distanceKm === "number" && walk.distanceKm > 0) return walk.distanceKm.toFixed(1).replace(".", ",") + " км пешком";
+  if (typeof walk.distanceKm === "number" && walk.distanceKm > 0) return walk.distanceKm.toFixed(1).replace(".", ",") + " км";
   if (typeof entry.distance === "string" && entry.distance.trim()) return entry.distance.trim();
   if (entry.path && Array.isArray(entry.path.legs) && entry.path.legs.length) {
     const meters = entry.path.legs.reduce((sum, leg) => sum + (Number(leg?.meters) || 0), 0);
-    if (meters > 0) return (meters / 1000).toFixed(1).replace(".", ",") + " км пешком";
+    if (meters > 0) return (meters / 1000).toFixed(1).replace(".", ",") + " км";
   }
   const stopCoords = (walk.stops || entry.stops || []).map(s => s.coordinates).filter(c => Array.isArray(c) && c.length === 2);
   const pathPts = extractWalkPathCoords(entry, walk.stops || entry.stops || []);
@@ -1766,7 +1766,7 @@ function renderRoutes(data, slug, extra, journalOn) {
     '<main class="walks-main">' +
       '<div class="walks-intro">' +
         "<h1>Маршруты по " + esc(cityPrep) + "</h1>" +
-        "<p>Откройте город через кофе, атмосферные улицы и любимые места</p>" +
+        "<p>Открой город через кофе, атмосферные улицы и любимые места</p>" +
       "</div>" +
       (entries.length
         ? '<div class="walks-list">' +
