@@ -414,7 +414,6 @@ function cityHeaderHtml(slug, cityName, opts = {}) {
   const isNews = page === "news" || page === "journal";
   const headerClass = isRoutes ? ' class="walks-header"' : "";
   const mapHref = !isRoutes && !isNews ? "#explore" : brandHref + "#explore";
-  const aboutHref = !isRoutes && !isNews ? "#about" : brandHref + "#about";
 
   return (
     "<header" + headerClass + ">" +
@@ -430,7 +429,6 @@ function cityHeaderHtml(slug, cityName, opts = {}) {
           '<a href="' + esc(mapHref) + '">Карта</a>' +
           '<a href="' + esc(new URL(slug + "/routes/", ROOT).href) + '"' + (isRoutes ? ' aria-current="page"' : "") + ">Маршруты</a>" +
           (opts.journal ? '<a href="' + esc(new URL(slug + "/news/", ROOT).href) + '"' + (isNews ? ' aria-current="page"' : "") + ">Журнал</a>" : "") +
-          '<a href="' + esc(aboutHref) + '">О проекте</a>' +
           '<a href="' + esc(homeHref) + '">Сменить город</a>' +
         "</nav>" +
       "</div>" +
