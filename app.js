@@ -520,24 +520,34 @@ function sortCities(cities) {
   });
 }
 
+const citySilhouettes = {
+  cheboksary: '<svg viewBox="0 0 260 64" fill="currentColor" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path d="M0 64 L0 56 Q32 52 62 55 L74 55 L74 44 L80 39 L86 44 L86 55 L112 55 Q128 49 144 45 L148 33 L130 22 L133 19 L152 27 L156 17 Q159 12 162 17 L166 27 L185 19 L188 22 L170 33 L174 45 Q192 50 212 55 L224 47 L232 41 L240 47 L246 56 L260 56 L260 64 Z"/></svg>',
+  novoross: '<svg viewBox="0 0 260 64" fill="currentColor" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path d="M0 64 L0 57 Q36 53 72 57 L88 57 L128 24 L132 52 L152 52 L156 26 L160 22 L164 26 L168 52 L192 52 L198 34 L218 20 L220 23 L204 36 L208 54 L236 54 Q248 52 260 55 L260 64 Z"/></svg>',
+  voronezh: '<svg viewBox="0 0 260 64" fill="currentColor" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path d="M0 64 L0 57 L48 57 L54 44 L62 44 L68 57 L96 57 L104 45 L168 45 L178 39 L174 57 L198 57 L206 42 Q212 36 218 42 L226 57 L260 57 L260 64 Z"/><path d="M116 44 L116 20 Q128 24 128 38 L116 44 Z M136 44 L136 12 Q152 19 152 38 L136 44 Z M158 44 L158 22 Q168 26 168 38 L158 44 Z"/></svg>',
+  "5gorsk": '<svg viewBox="0 0 260 64" fill="currentColor" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path d="M0 64 L0 58 Q48 48 92 26 Q116 14 134 22 Q162 34 190 48 L190 36 Q206 25 222 36 L222 48 L226 48 L226 54 L260 56 L260 64 Z"/><rect x="115" y="4" width="2.2" height="16"/><rect x="195" y="38" width="3" height="12" fill="var(--paper)"/><rect x="204" y="38" width="3" height="12" fill="var(--paper)"/><rect x="213" y="38" width="3" height="12" fill="var(--paper)"/></svg>',
+  krasnodar: '<svg viewBox="0 0 260 64" fill="currentColor" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path d="M0 64 L0 56 Q34 45 78 46 Q104 47 120 56 L138 56 L146 14 L154 14 L162 56 L184 56 L184 36 Q196 28 208 28 Q220 28 232 36 L232 56 L260 56 L260 64 Z"/><path d="M198 56 L198 42 Q208 36 218 42 L218 56 Z" fill="var(--paper)"/></svg>',
+  saratov: '<svg viewBox="0 0 260 64" fill="currentColor" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path d="M0 64 L0 54 L18 54 L24 34 L30 54 L46 54 L52 38 L58 54 L72 54 L72 44 Q98 22 124 44 L124 54 L132 54 L132 42 Q164 16 196 42 L196 54 L204 54 L204 44 Q230 24 256 44 L260 48 L260 64 Z"/><path d="M80 54 L80 46 Q98 31 116 46 L116 54 Z M140 54 L140 44 Q164 25 188 44 L188 54 Z M212 54 L212 46 Q230 33 248 46 L248 54 Z" fill="var(--paper)"/></svg>'
+};
+
 function cityLinkHtml(city) {
   const rawColor = city.color || cityColors[city.slug] || "#562510";
   const color = city.slug === "saratov" && rawColor === "#2E6B6B" ? "#A84A32" : rawColor;
-  const coverSrc = city.image ? asset(city.image) : city.cover ? new URL(city.cover, ROOT).href : "";
+  const silhouette = citySilhouettes[city.slug] || "";
   const count = Number(city.cafeCount || 0);
   const countHtml = count > 0 ? '<span class="city-count">' + count + " " + pluralRu(count, "кофейня", "кофейни", "кофеен") + "</span>" : "";
   const newBadge = city.slug === "saratov" || city.isNew ? '<span class="city-new-pill">Новое</span>' : "";
   const status = city.status === "filling" ? '<span class="city-status">Гид пополняется</span>' : "";
   return (
     "<li>" +
-      '<a href="' + esc(city.slug) + '/" class="city-link-published' + (coverSrc ? " has-city-bg" : "") + '" style="--city-accent:' + esc(color) + '">' +
-        (coverSrc ? '<span class="city-card-bg" aria-hidden="true" style="background-image:url(\'' + esc(coverSrc) + '\')"></span>' : "") +
+      '<a href="' + esc(city.slug) + '/" class="city-link-published city-row-classic" style="--city-accent:' + esc(color) + '">' +
+        (silhouette ? '<span class="city-silhouette" aria-hidden="true">' + silhouette + "</span>" : "") +
         '<span class="city-title-group">' +
+          '<span class="city-marker-dot" aria-hidden="true"></span>' +
           '<span class="city-name">' + esc(city.name || cityNames[city.slug] || city.slug) + "</span>" +
-          countHtml +
+          newBadge +
         "</span>" +
         '<span class="city-end">' +
-          newBadge +
+          countHtml +
           status +
           '<span class="city-arrow" aria-hidden="true">' + svgIcon(UI.arrowUpRight, 18, 2) + "</span>" +
         "</span>" +
