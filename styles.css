@@ -2386,25 +2386,24 @@ header nav button,
 }
 .city-directory-home .city-list .city-row-classic .city-monument-bg {
   position: absolute;
-  right: 76px;
-  bottom: 0;
-  height: calc(100% - 4px);
-  max-height: 78px;
-  width: auto;
-  max-width: 156px;
+  right: 80px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 136px;
+  height: 64px;
   object-fit: contain;
-  object-position: right bottom;
+  object-position: center center;
   mix-blend-mode: multiply;
-  opacity: .22;
-  filter: grayscale(.3) contrast(1.04);
+  opacity: .30;
+  filter: grayscale(.25) contrast(1.12);
   pointer-events: none;
   z-index: 0;
   transition: opacity .22s ease, transform .26s ease;
 }
 .city-directory-home .city-list .city-row-classic:hover .city-monument-bg,
 .city-directory-home .city-list .city-row-classic:focus-visible .city-monument-bg {
-  opacity: .34;
-  transform: translateY(-1px);
+  opacity: .44;
+  transform: translateY(calc(-50% - 1px));
 }
 .city-directory-home .city-list .city-row-classic > .city-title-stack,
 .city-directory-home .city-list .city-row-classic > .city-end {
@@ -2471,10 +2470,10 @@ header nav button,
     gap: 5px 9px;
   }
   .city-directory-home .city-list .city-row-classic .city-monument-bg {
-    right: 52px;
-    max-height: 62px;
-    max-width: 116px;
-    opacity: .17;
+    right: 54px;
+    width: 88px;
+    height: 54px;
+    opacity: .28;
   }
   .city-directory-home .city-list .city-row-classic .city-count {
     font-size: 12px;
