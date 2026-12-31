@@ -2372,3 +2372,76 @@ header nav button,
   white-space: nowrap !important;
   gap: 4px !important;
 }
+/* Homepage city cards: atmospheric photo background + brand-color gradient + counters */
+.city-directory-home .city-list .city-link-published.has-city-bg {
+  position: relative;
+  overflow: hidden;
+  min-height: 118px;
+  align-items: flex-end;
+  color: #fffdf7 !important;
+  border-color: color-mix(in srgb, var(--city-accent) 45%, transparent) !important;
+}
+.city-directory-home .city-list .city-link-published.has-city-bg .city-card-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  transition: transform .35s ease;
+}
+.city-directory-home .city-list .city-link-published.has-city-bg .city-card-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--city-accent) 44%, transparent) 0%,
+    color-mix(in srgb, var(--city-accent) 84%, transparent) 100%
+  );
+}
+.city-directory-home .city-list .city-link-published.has-city-bg:hover .city-card-bg {
+  transform: scale(1.04);
+}
+.city-directory-home .city-list .city-link-published.has-city-bg > .city-title-group,
+.city-directory-home .city-list .city-link-published.has-city-bg > .city-end {
+  position: relative;
+  z-index: 2;
+}
+.city-directory-home .city-list .city-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.city-directory-home .city-list .city-link-published.has-city-bg .city-name {
+  color: #fffdf7 !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .24);
+}
+.city-directory-home .city-list .city-count {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  opacity: .92;
+  color: rgba(255, 253, 247, .94);
+}
+.city-directory-home .city-list .city-link-published.has-city-bg .city-arrow {
+  color: #fffdf7 !important;
+}
+.city-directory-home .city-list .city-new-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 250, 244, .95);
+  color: var(--city-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .city-directory-home .city-list .city-link-published.has-city-bg {
+    min-height: 104px;
+  }
+}
