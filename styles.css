@@ -2496,3 +2496,53 @@ header nav button,
     padding-left: 17px;
   }
 }
+/* Compact mobile route cards so the first card + button fit above the browser bar */
+@media (max-width: 720px) {
+  .walks-main {
+    padding-top: 10px !important;
+  }
+  .walks-intro {
+    margin-bottom: 14px !important;
+  }
+  .walks-intro h1 {
+    font-size: clamp(26px, 7.2vw, 34px) !important;
+    line-height: 1.08 !important;
+  }
+  .walks-intro p {
+    margin-top: 6px !important;
+    font-size: 14.5px !important;
+    line-height: 1.4 !important;
+  }
+  .walks-list {
+    gap: 16px !important;
+  }
+  .walk-card > .walk-photo .walk-photo-frame {
+    aspect-ratio: 16 / 9 !important;
+    max-height: 190px;
+  }
+  .walk-card-body {
+    padding: 14px 16px 16px !important;
+  }
+  .walk-card h2 {
+    font-size: clamp(21px, 5.6vw, 26px) !important;
+    line-height: 1.15 !important;
+    text-wrap: balance;
+  }
+  .walk-card .walk-card-summary {
+    margin: 6px 0 0 !important;
+    font-size: 14.5px !important;
+    line-height: 1.42 !important;
+    -webkit-line-clamp: 3;
+  }
+  .walk-details {
+    gap: 6px 14px !important;
+    margin: 10px 0 12px !important;
+    font-size: 13.5px !important;
+    line-height: 1.35 !important;
+  }
+  .walks-main .walk-button {
+    min-height: 42px !important;
+    padding: 9px 14px !important;
+    font-size: 14.5px !important;
+  }
+}
