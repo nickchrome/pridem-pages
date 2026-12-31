@@ -521,13 +521,23 @@ function sortCities(cities) {
 }
 
 function cityLinkHtml(city) {
-  const color = city.color || cityColors[city.slug] || "#562510";
+  const rawColor = city.color || cityColors[city.slug] || "#562510";
+  const color = city.slug === "saratov" && rawColor === "#2E6B6B" ? "#A84A32" : rawColor;
+  const coverSrc = city.image ? asset(city.image) : city.cover ? new URL(city.cover, ROOT).href : "";
+  const count = Number(city.cafeCount || 0);
+  const countHtml = count > 0 ? '<span class="city-count">' + count + " " + pluralRu(count, "кофейня", "кофейни", "кофеен") + "</span>" : "";
+  const newBadge = city.slug === "saratov" || city.isNew ? '<span class="city-new-pill">Новое</span>' : "";
   const status = city.status === "filling" ? '<span class="city-status">Гид пополняется</span>' : "";
   return (
     "<li>" +
-      '<a href="' + esc(city.slug) + '/" class="city-link-published" style="--city-accent:' + esc(color) + '">' +
-        '<span class="city-name">' + esc(city.name || cityNames[city.slug] || city.slug) + "</span>" +
+      '<a href="' + esc(city.slug) + '/" class="city-link-published' + (coverSrc ? " has-city-bg" : "") + '" style="--city-accent:' + esc(color) + '">' +
+        (coverSrc ? '<span class="city-card-bg" aria-hidden="true" style="background-image:url(\'' + esc(coverSrc) + '\')"></span>' : "") +
+        '<span class="city-title-group">' +
+          '<span class="city-name">' + esc(city.name || cityNames[city.slug] || city.slug) + "</span>" +
+          countHtml +
+        "</span>" +
         '<span class="city-end">' +
+          newBadge +
           status +
           '<span class="city-arrow" aria-hidden="true">' + svgIcon(UI.arrowUpRight, 18, 2) + "</span>" +
         "</span>" +
