@@ -2355,3 +2355,20 @@ header nav button,
     line-height: 1.3 !important;
   }
 }
+/* Detail branches spacing & single-line footer meta */
+.cafe-detail-info .branches-toggle {
+  margin-top: 10px !important;
+}
+.cafe-detail-info .detail-footer-meta {
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+}
+.cafe-detail-info .detail-footer-meta .copy-link {
+  font-size: 12px !important;
+  white-space: nowrap !important;
+}
+.cafe-detail-info .detail-footer-meta .detail-updated {
+  font-size: 11.5px !important;
+  white-space: nowrap !important;
+  gap: 4px !important;
+}
