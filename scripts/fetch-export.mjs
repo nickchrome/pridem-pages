@@ -83,6 +83,8 @@ for (const city of index.cities) {
     throw new Error("Invalid snapshot: " + city.slug);
   }
   const cafeCount = snap.catalog?.shops?.length || 0;
+  city.cafeCount = cafeCount;
+  if (city.slug === "saratov" && (!city.color || city.color === "#2E6B6B")) city.color = "#A84A32";
   if (!Number.isFinite(cafeCount)) throw new Error("Invalid catalog: " + city.slug);
   for (const shop of snap.catalog?.shops || []) {
     if (Array.isArray(shop?.menu?.images)) {
@@ -106,6 +108,34 @@ for (const city of index.cities) {
   }
   console.log(city.slug + ": " + cafeCount + " cafes, " + snap.assets.length + " assets");
 }
+const defaultCityCoverFiles = {
+  cheboksary: "Чебоксарский_залив_летом.jpg",
+  saratov: "Вечерний_Саратов.jpg",
+  novoross: "Novo-2010-08-27-040.jpg",
+  voronezh: "Tsentralnyy_rayon,_Voronez,_Voronezhskaya_oblast',_Russia_-_panoramio_(15).jpg",
+  "5gorsk": "Mashuk_mountain.jpg",
+  krasnodar: "Парк_Краснодар_(003).jpg"
+};
+for (const city of index.cities) {
+  const fn = defaultCityCoverFiles[city.slug];
+  if (!city.image && fn) {
+    try {
+      const coverUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(fn) + "?width=1200";
+      const res = await fetch(coverUrl, { headers: { "User-Agent": "PridemStaticBuild/1.0 (https://pridem.cc)" } });
+      if (res.ok) {
+        const buf = Buffer.from(await res.arrayBuffer());
+        if (buf.length > 5000) {
+          await writeFile(join(root, "assets", "city-" + city.slug + ".jpg"), buf);
+          city.cover = "assets/city-" + city.slug + ".jpg";
+        }
+      }
+    } catch (err) {
+      console.warn("City cover skipped:", city.slug, err?.message || err);
+    }
+  }
+}
+await writeFile(join(root, "data/index.json"), JSON.stringify(index));
+
 
 let downloaded = 0;
 let skipped = 0;
