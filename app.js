@@ -2350,11 +2350,13 @@ async function render() {
         const positionVp = () => {
           if (!vpBtn || !vpPop) return;
           const r = vpBtn.getBoundingClientRect();
-          const pad = 12;
-          const w = Math.min(280, window.innerWidth - pad * 2);
+          const box = dialog.getBoundingClientRect();
+          const padLeft = Math.max(16, Math.round(box.left + 16));
+          const padRight = Math.max(16, Math.round(window.innerWidth - box.right + 16));
+          const w = Math.min(280, window.innerWidth - padLeft - padRight);
           let left = r.left + r.width / 2 - w / 2;
-          if (left < pad) left = pad;
-          if (left + w > window.innerWidth - pad) left = window.innerWidth - pad - w;
+          if (left < padLeft) left = padLeft;
+          if (left + w > window.innerWidth - padRight) left = window.innerWidth - padRight - w;
           vpPop.style.width = w + "px";
           vpPop.style.left = Math.round(left) + "px";
           vpPop.style.top = Math.round(r.bottom + 8) + "px";
