@@ -2546,3 +2546,80 @@ header nav button,
     font-size: 14.5px !important;
   }
 }
+/* Venue-provided information badge (opened cafe card only) */
+.venue-provided-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-inline-start: 6px;
+}
+
+.venue-provided-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin: -2px 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #7a6f64;
+  cursor: pointer;
+  vertical-align: middle;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.venue-provided-btn:hover,
+.venue-provided-btn[aria-expanded="true"] {
+  background: #efe6d7;
+  color: var(--accent, #562510);
+}
+
+.venue-provided-btn:focus-visible {
+  outline: 2px solid var(--accent, #562510);
+  outline-offset: 2px;
+}
+
+.venue-provided-btn svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.venue-provided-popover {
+  position: fixed;
+  z-index: 2147483647;
+  background: #25201c;
+  color: #fffaf2;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font: 400 13px/1.45 var(--font-interface, Inter, -apple-system, BlinkMacSystemFont, sans-serif);
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 12px 30px rgba(24, 19, 15, 0.28);
+}
+
+.venue-provided-popover[hidden] {
+  display: none !important;
+}
+
+.venue-provided-popover strong {
+  display: block;
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 4px;
+  color: #f6e4cc;
+}
+
+.venue-provided-popover span {
+  display: block;
+  color: #fffaf2;
+}
