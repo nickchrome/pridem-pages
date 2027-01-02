@@ -849,7 +849,11 @@ function cafeDetailsHtml(c, list, slug, isFav = false) {
   return (
     '<div class="cafe-detail-content">' +
       '<div class="detail-title-row">' +
-        '<h2>' + esc(c.name || "Кофейня") + (isCafeNew(c) ? ' <span class="cafe-new-badge">НОВАЯ</span>' : "") + "</h2>" +
+        '<h2>' + esc(c.name || "Кофейня")  +
+        (c.informationProvidedByVenue === true
+          ? ' <span class="venue-provided-wrap"><button type="button" class="venue-provided-btn" aria-label="Информация предоставлена заведением" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8.4 12.2 10.9 14.7 15.8 9.6"/></svg></button><span class="venue-provided-popover" role="tooltip" hidden><strong>Информация предоставлена заведением</strong><span>Эта кофейня предоставила информацию о себе редакции «Придём».</span></span></span>'
+          : "") +
+       (isCafeNew(c) ? ' <span class="cafe-new-badge">НОВАЯ</span>' : "") + "</h2>" +
         '<button class="detail-close" type="button" aria-label="Закрыть">' + svgIcon(UI.x, 18, 1.6) + "</button>" +
       "</div>" +
       '<div class="cafe-detail-grid' + (photos.length ? " has-photos" : "") + '">' +
@@ -2339,6 +2343,37 @@ async function render() {
         .filter(Boolean);
       slide = 0;
       dialog.innerHTML = cafeDetailsHtml(cafe, list, slug, favorites.has(cafe.id));
+      const vpWrap = dialog.querySelector(".venue-provided-wrap");
+      if (vpWrap) {
+        const vpBtn = vpWrap.querySelector(".venue-provided-btn");
+        const vpPop = vpWrap.querySelector(".venue-provided-popover");
+        const positionVp = () => {
+          if (!vpBtn || !vpPop) return;
+          const r = vpBtn.getBoundingClientRect();
+          const pad = 12;
+          const w = Math.min(280, window.innerWidth - pad * 2);
+          let left = r.left + r.width / 2 - w / 2;
+          if (left < pad) left = pad;
+          if (left + w > window.innerWidth - pad) left = window.innerWidth - pad - w;
+          vpPop.style.width = w + "px";
+          vpPop.style.left = Math.round(left) + "px";
+          vpPop.style.top = Math.round(r.bottom + 8) + "px";
+        };
+        const setVpOpen = (open) => {
+          if (!vpBtn || !vpPop) return;
+          vpPop.hidden = !open;
+          vpBtn.setAttribute("aria-expanded", String(open));
+          if (open) positionVp();
+        };
+        vpBtn?.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          setVpOpen(vpPop.hidden);
+        });
+        if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+          vpWrap.addEventListener("mouseenter", () => setVpOpen(true));
+          vpWrap.addEventListener("mouseleave", () => setVpOpen(false));
+        }
+      }
       if (!dialog.open) { dialog.showModal(); dialog.focus({ preventScroll: true }); }
       if (pushUrl && cafe.id) {
         const url = new URL(location.href);
@@ -2606,6 +2641,11 @@ async function render() {
     });
 
     dialog.addEventListener("click", e => {
+      if (!e.target.closest(".venue-provided-wrap")) {
+        const vpPop = dialog.querySelector(".venue-provided-popover");
+        const vpBtn = dialog.querySelector(".venue-provided-btn");
+        if (vpPop && !vpPop.hidden) { vpPop.hidden = true; vpBtn?.setAttribute("aria-expanded", "false"); }
+      }
       if (e.target === dialog || e.target.closest(".detail-close")) { dialog.close(); return; } const favBtn = e.target.closest("[data-fav-cafe]"); if (favBtn) { const fid = favBtn.dataset.favCafe; if (fid) { if (favorites.has(fid)) favorites.delete(fid); else favorites.add(fid); saveFavorites(); const nowFav = favorites.has(fid); favBtn.setAttribute("aria-pressed", String(nowFav)); favBtn.style.borderColor = nowFav ? "var(--accent)" : "#d8cbbd"; favBtn.style.background = nowFav ? "var(--accent)" : "var(--paper)"; favBtn.style.color = nowFav ? "#fff" : "var(--ink)"; const svg = favBtn.querySelector("svg"); if (svg) svg.setAttribute("fill", nowFav ? "currentColor" : "var(--accent)"); const sp = favBtn.querySelector("span"); if (sp) sp.textContent = nowFav ? "В избранном" : "В избранное"; applyFilters(); } return; }
       if (e.target.closest(".car-prev")) { showSlide(slide - 1); return; }
       if (e.target.closest(".car-next")) { showSlide(slide + 1); return; }
